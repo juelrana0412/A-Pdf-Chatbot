@@ -1,6 +1,7 @@
 
-import re
-
+from app.services.query_router import QueryRouter
+from app.services.figure_qa_service import FigureQAService
+from app.services.table_qa_service import TableQAService
 from app.retrieval.retriever import Retriever
 from app.services.llm_service import LLMService
 from app.services.calculator import Calculator
@@ -9,31 +10,85 @@ from app.services.calculator import Calculator
 class QAService:
 
     def __init__(self, top_k=5):
+        self.router = QueryRouter()
+        self.figure_service = FigureQAService()
+        self.table_service = TableQAService()
+
         self.retriever = Retriever(top_k=top_k)
         self.llm = LLMService()
         self.calculator = Calculator()
 
-    def detect_calculation(self, question):
-        """
-        Detect basic arithmetic expressions in a question.
-        """
+    def answer(self, question: str):
 
-        match = re.search(
-            r"(?<!\w)(?:\d+(?:\.\d+)?|sqrt\(\d+(?:\.\d+)?\))"
-            r"(?:\s*[\+\-\*/%]\s*"
-            r"(?:\d+(?:\.\d+)?|sqrt\(\d+(?:\.\d+)?\)))*"
-            r"(?:\s*\*\*\s*\d+)?",
-            question,
-        )
+        route = self.router.route(question)
 
-        if match:
-            return match.group().strip()
+        # Figure RAG
+        if route["type"] == "figure":
 
-        return None
+            result = self.figure_service.answer(
+                route["document_id"]
+            )
 
-    def answer(self, question):
+            if not result["success"]:
+                return {
+                    "question": question,
+                    "answer": result["message"],
+                    "sources": [],
+                    "calculation": None
+                }
 
-        # Step 1: Check whether the question contains arithmetic.
+            figures = result["sources"]
+
+            return {
+                "question": question,
+                "answer": "\n\n".join(
+                    item["answer"] for item in figures
+                ),
+                "sources": [
+                    {
+                        "chunk_id": item["figure_id"],
+                        "page": item["page"],
+                        "score": 1.0
+                    }
+                    for item in figures
+                ],
+                "calculation": None
+            }
+
+        # Table RAG
+        if route["type"] == "table":
+
+            result = self.table_service.answer(
+                route["document_id"]
+            )
+
+            if not result["success"]:
+                return {
+                    "question": question,
+                    "answer": result["message"],
+                    "sources": [],
+                    "calculation": None
+                }
+
+            tables = result["sources"]
+
+            return {
+                "question": question,
+                "answer": "\n\n".join(
+                    item["answer"] for item in tables
+                ),
+                "sources": [
+                    {
+                        "chunk_id": item["table_id"],
+                        "page": item["page"],
+                        "score": 1.0
+                    }
+                    for item in tables
+                ],
+                "calculation": None
+            }
+
+        # Calculator
         expression = self.detect_calculation(question)
 
         if expression:
@@ -46,46 +101,20 @@ class QAService:
                         f"The calculated result is "
                         f"{calculation['result']}."
                     ),
-                    "calculation": calculation,
                     "sources": [],
+                    "calculation": calculation
                 }
 
-        # Step 2: Retrieve relevant document chunks.
+        # Text RAG
         retrieved_chunks = self.retriever.retrieve(question)
 
-        if not retrieved_chunks:
-            return {
-                "question": question,
-                "answer": (
-                    "I could not find relevant information "
-                    "in the document."
-                ),
-                "sources": [],
-            }
+        context = "\n\n".join(
+            f"[Page {chunk['page']}]\n{chunk['text']}"
+            for chunk in retrieved_chunks
+        )
 
-        # Step 3: Build context.
-        context_parts = []
-
-        for chunk in retrieved_chunks:
-            context_parts.append(
-                f"[Page {chunk['page']}]\n{chunk['text']}"
-            )
-
-        context = "\n\n".join(context_parts)
-
-        # Step 4: Build RAG prompt.
         prompt = f"""
-You are a helpful AI assistant for a PDF-based question-answering system.
-
-Answer the user's question using ONLY the provided context.
-
-Instructions:
-- Give accurate and clear answers.
-- Do not invent information.
-- If the answer is not available in the context, say so.
-- Use simple language.
-- Include relevant formulas when available.
-- Mention page numbers when appropriate.
+Answer the user's question using ONLY the context below.
 
 Context:
 {context}
@@ -93,57 +122,35 @@ Context:
 Question:
 {question}
 
-Answer:
+Instructions:
+- Answer clearly.
+- Do not invent information.
+- If the context does not contain the answer, say so.
+- Mention relevant page numbers.
 """
 
-        # Step 5: Generate answer using Groq LLM.
-        generated_answer = self.llm.generate_response(prompt)
+        answer = self.llm.generate_response(prompt)
 
-        # Step 6: Return answer and source references.
         return {
             "question": question,
-            "answer": generated_answer,
-            "calculation": None,
+            "answer": answer,
             "sources": [
                 {
                     "chunk_id": chunk["chunk_id"],
                     "page": chunk["page"],
-                    "score": chunk["score"],
+                    "score": chunk["score"]
                 }
                 for chunk in retrieved_chunks
             ],
+            "calculation": None
         }
 
+    def detect_calculation(self, question: str):
+        import re
 
-if __name__ == "__main__":
+        match = re.search(
+            r"(\d+(?:\.\d+)?\s*[\+\-\*/%]\s*\d+(?:\.\d+)?(?:\s*\*\*\s*\d+)?)",
+            question
+        )
 
-    qa = QAService(top_k=5)
-
-    questions = [
-        "What is 25 * 4?",
-        "What is machine learning?",
-    ]
-
-    for question in questions:
-
-        result = qa.answer(question)
-
-        print("\n" + "=" * 60)
-        print("Question:")
-        print(result["question"])
-
-        print("\nAnswer:")
-        print(result["answer"])
-
-        if result.get("calculation"):
-            print("\nCalculation:")
-            print(result["calculation"])
-
-        if result["sources"]:
-            print("\nSources:")
-
-            for source in result["sources"]:
-                print(
-                    f"Page: {source['page']} | "
-                    f"Similarity: {source['score']:.4f}"
-                )
+        return match.group(1) if match else None
