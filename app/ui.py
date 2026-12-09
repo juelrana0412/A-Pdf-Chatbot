@@ -1,96 +1,282 @@
 
 import streamlit as st
 import requests
+import json
+
+from pathlib import Path
 from datetime import datetime
+
+
+# ---------------- CONFIGURATION ----------------
 
 API_URL = "http://127.0.0.1:8000/ask"
 
+PROJECT_ROOT = Path(__file__).resolve().parent.parent
+
+FIGURES_FILE = PROJECT_ROOT / "extracted" / "figures.json"
+TABLES_FILE = PROJECT_ROOT / "extracted" / "tables.json"
+
+
+# ---------------- PAGE CONFIGURATION ----------------
+
 st.set_page_config(
-    page_title="NidusLab PDF Chatbot",
+    page_title="NidusLab Multimodal PDF Chatbot",
     page_icon="📚",
-    layout="centered"
+    layout="wide"
 )
 
-st.title("📚 NidusLab PDF Chatbot")
-st.caption("Ask questions about Machine Learning Essentials PDF.")
+st.title("📚 NidusLab Multimodal PDF Chatbot")
 
-# Initialize chat history
+st.caption(
+    "Ask questions about text, figures, tables, and calculations "
+    "from Machine Learning Essentials."
+)
+
+
+# ---------------- LOAD METADATA ----------------
+
+@st.cache_data
+def load_json(path):
+
+    if not path.exists():
+        return []
+
+    with open(path, "r", encoding="utf-8") as file:
+        return json.load(file)
+
+
+figures = load_json(FIGURES_FILE)
+tables = load_json(TABLES_FILE)
+
+
+# ---------------- SESSION STATE ----------------
+
 if "messages" not in st.session_state:
     st.session_state.messages = []
 
-# Sidebar
+
+# ---------------- EVIDENCE DISPLAY ----------------
+
+def display_evidence(sources):
+
+    if not sources:
+        return
+
+    for source in sources:
+
+        source_id = source.get("chunk_id", "")
+        page = source.get("page", "Unknown")
+        score = source.get("score")
+
+        with st.expander(
+            f"📄 Source: {source_id} | Page {page}",
+            expanded=False
+        ):
+
+            if score is not None:
+                st.caption(f"Retrieval score: {score:.4f}")
+
+            # Figure evidence
+            if source_id.lower().startswith("figure"):
+
+                matches = [
+                    figure for figure in figures
+                    if figure.get("label", "").lower()
+                    == source_id.lower()
+                    and figure.get("page") == page
+                ]
+
+                if matches:
+
+                    figure = matches[0]
+
+                    image_path = PROJECT_ROOT / figure["image_path"]
+
+                    st.markdown(f"**{figure['label']}**")
+                    st.write(figure.get("caption", ""))
+
+                    if image_path.exists():
+                        st.image(
+                            str(image_path),
+                            caption=f"{source_id} — Page {page}",
+                            use_container_width=True
+                        )
+                    else:
+                        st.warning("Figure image not found.")
+
+                else:
+                    st.info("Figure metadata not found.")
+
+            # Table evidence
+            elif source_id.lower().startswith("table"):
+
+                matches = [
+                    table for table in tables
+                    if table.get("label", "").lower()
+                    == source_id.lower()
+                    and table.get("page") == page
+                ]
+
+                if matches:
+
+                    table = matches[0]
+
+                    st.markdown(f"**{table['label']}**")
+                    st.write(table.get("caption", ""))
+
+                    rows = table.get("rows", [])
+
+                    if rows:
+                        st.dataframe(
+                            rows,
+                            use_container_width=True,
+                            hide_index=True
+                        )
+
+                else:
+                    st.info("Table metadata not found.")
+
+            else:
+                st.caption("Text document source.")
+
+
+# ---------------- REPORT GENERATION ----------------
+
+def generate_report():
+
+    report = "# NidusLab Multimodal PDF Chatbot Report\n\n"
+
+    report += (
+        f"Generated: "
+        f"{datetime.now().strftime('%Y-%m-%d %H:%M:%S')}\n\n"
+    )
+
+    for index, message in enumerate(
+        st.session_state.messages, 1
+    ):
+
+        report += f"## Conversation {index}\n\n"
+
+        report += (
+            f"**{message['role'].capitalize()}:**\n\n"
+        )
+
+        report += f"{message['content']}\n\n"
+
+        sources = message.get("sources", [])
+
+        if sources:
+
+            report += "**Sources:**\n\n"
+
+            for source in sources:
+
+                report += (
+                    f"- {source.get('chunk_id', 'Document')}"
+                    f" — Page {source.get('page', 'Unknown')}"
+                )
+
+                score = source.get("score")
+
+                if score is not None:
+                    report += f" (Score: {score:.4f})"
+
+                report += "\n"
+
+        calculation = message.get("calculation")
+
+        if calculation:
+            report += (
+                f"\n**Calculation:** "
+                f"{calculation.get('expression')} = "
+                f"{calculation.get('result')}\n"
+            )
+
+        report += "\n---\n\n"
+
+    return report
+
+
+# ---------------- SIDEBAR ----------------
+
 with st.sidebar:
-    st.header("About")
+
+    st.header("📚 About")
+
     st.write(
-        "A PDF-based RAG chatbot that answers "
-        "questions using the Machine Learning Essentials document."
+        "A multimodal RAG chatbot that answers questions "
+        "using Machine Learning Essentials PDF."
     )
 
     st.divider()
 
-    if st.button("🗑️ Clear Chat", use_container_width=True):
+    st.subheader("Technology")
+
+    st.write("- Text RAG: FAISS + Groq")
+    st.write("- Figure RAG: Qwen2.5-VL")
+    st.write("- Table RAG: Groq")
+    st.write("- Calculator: Python AST")
+    st.write("- Backend: FastAPI")
+
+    st.divider()
+
+    st.subheader("Document Information")
+
+    st.write(f"Figures extracted: {len(figures)}")
+    st.write(f"Tables extracted: {len(tables)}")
+
+    st.divider()
+
+    if st.button(
+        "🗑️ Clear Chat",
+        use_container_width=True
+    ):
+
         st.session_state.messages = []
         st.rerun()
 
-    # Generate conversation report
     if st.session_state.messages:
-        report = "# NidusLab PDF Chatbot Report\n\n"
-        report += f"Generated: {datetime.now().strftime('%Y-%m-%d %H:%M:%S')}\n\n"
-
-        for index, message in enumerate(st.session_state.messages, 1):
-            report += f"## Conversation {index}\n\n"
-            report += f"**{message['role'].capitalize()}:**\n\n"
-            report += f"{message['content']}\n\n"
-
-            if message.get("sources"):
-                report += "**Sources:**\n\n"
-                for source in message["sources"]:
-                    report += (
-                        f"- Page {source['page']} "
-                        f"(Score: {source['score']:.4f})\n"
-                    )
-
-            if message.get("calculation"):
-                calc = message["calculation"]
-                report += (
-                    f"\n**Calculation:** {calc.get('expression')} "
-                    f"= {calc.get('result')}\n"
-                )
-
-            report += "\n---\n\n"
 
         st.download_button(
             label="📥 Download Report",
-            data=report,
-            file_name="chatbot_report.md",
+            data=generate_report(),
+            file_name="niduslab_chatbot_report.md",
             mime="text/markdown",
             use_container_width=True
         )
 
-# Display conversation history
+
+# ---------------- DISPLAY CHAT HISTORY ----------------
+
 for message in st.session_state.messages:
+
     with st.chat_message(message["role"]):
+
         st.markdown(message["content"])
 
         if message.get("sources"):
-            with st.expander("📄 View Sources"):
-                for source in message["sources"]:
-                    st.write(
-                        f"Page {source['page']} | "
-                        f"Score: {source['score']:.4f}"
-                    )
+            display_evidence(message["sources"])
 
-        if message.get("calculation"):
-            calc = message["calculation"]
+        calculation = message.get("calculation")
+
+        if calculation:
+
             st.success(
-                f"Calculation: {calc.get('expression')} "
-                f"= {calc.get('result')}"
+                f"Calculation: "
+                f"{calculation.get('expression')} = "
+                f"{calculation.get('result')}"
             )
 
-# Chat input
-question = st.chat_input("Ask something about the PDF...")
+
+# ---------------- CHAT INPUT ----------------
+
+question = st.chat_input(
+    "Ask about the PDF, a figure, a table, or a calculation..."
+)
+
 
 if question:
+
     st.session_state.messages.append({
         "role": "user",
         "content": question
@@ -100,36 +286,41 @@ if question:
         st.markdown(question)
 
     with st.chat_message("assistant"):
-        with st.spinner("Thinking..."):
+
+        with st.spinner(
+            "Analyzing document and generating answer..."
+        ):
+
             try:
+
                 response = requests.post(
                     API_URL,
                     json={"question": question},
-                    timeout=120
+                    timeout=180
                 )
 
                 response.raise_for_status()
+
                 data = response.json()
 
                 answer = data["answer"]
+
                 sources = data.get("sources", [])
+
                 calculation = data.get("calculation")
 
                 st.markdown(answer)
 
                 if calculation:
+
                     st.success(
-                        f"Calculation: {calculation.get('expression')} "
-                        f"= {calculation.get('result')}"
+                        f"Calculation: "
+                        f"{calculation.get('expression')} = "
+                        f"{calculation.get('result')}"
                     )
 
                 if sources:
-                    with st.expander("📄 View Sources"):
-                        for source in sources:
-                            st.write(
-                                f"Page {source['page']} | "
-                                f"Score: {source['score']:.4f}"
-                            )
+                    display_evidence(sources)
 
                 st.session_state.messages.append({
                     "role": "assistant",
@@ -139,13 +330,23 @@ if question:
                 })
 
             except requests.exceptions.ConnectionError:
+
                 st.error(
-                    "Cannot connect to the API. "
-                    "Please start the FastAPI server first."
+                    "Cannot connect to FastAPI. "
+                    "Please start the backend server."
                 )
 
-            except requests.exceptions.RequestException as error:
-                st.error(f"API request failed: {error}")
+            except requests.exceptions.Timeout:
+
+                st.error(
+                    "Request timed out. "
+                    "The model may need more time to respond."
+                )
+
+            except requests.exceptions.HTTPError as error:
+
+                st.error(f"API error: {error}")
 
             except Exception as error:
+
                 st.error(f"Something went wrong: {error}")
