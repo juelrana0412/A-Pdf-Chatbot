@@ -1,0 +1,38 @@
+[
+    [
+        "Method",
+        "Output",
+        "Howitisfitted",
+        "Mainchoice"
+    ],
+    [
+        "k-means",
+        "one cluster per ple",
+        "assign–update rounds",
+        "numberofclusters"
+    ],
+    [
+        "Gaussianmixture",
+        "membershipprobabili- ties",
+        "expectation– maximisation",
+        "numberandshape ofcomponents"
+    ],
+    [
+        "DBSCAN",
+        "clusters of any plusnoise",
+        "densitysearch",
+        "neighbourhood size"
+    ],
+    [
+        "PCA",
+        "compactcoordinates",
+        "eigen- decomposition",
+        "numberofcompo- nents"
+    ],
+    [
+        "Autoencoder",
+        "learnedcompactcode",
+        "back-propagation",
+        "size of the bottle- neck"
+    ]
+]

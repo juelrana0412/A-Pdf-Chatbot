@@ -1,0 +1,910 @@
+[
+    {
+        "label": "Table 1.2.1",
+        "caption": "Table1.2.1.Atoyhousingdataset.Eachrowisoneexample;thelastcolumnisthetarget.",
+        "page": 6,
+        "status": "extracted",
+        "headers": [
+            "Tabl",
+            "e 1.2.1. A toy h",
+            "ousing datase",
+            "t. Each row is o",
+            "ne example; the last column i",
+            "s the target."
+        ],
+        "rows": [
+            [
+                "House",
+                "Area (m2)",
+                "Bedrooms",
+                "Age (years)",
+                "Distance to centre (km)",
+                "Price ($1000)"
+            ],
+            [
+                "1",
+                "82",
+                "2",
+                "15",
+                "6.5",
+                "210"
+            ],
+            [
+                "2",
+                "120",
+                "3",
+                "4",
+                "9.0",
+                "345"
+            ],
+            [
+                "3",
+                "65",
+                "1",
+                "32",
+                "2.1",
+                "190"
+            ],
+            [
+                "4",
+                "150",
+                "4",
+                "10",
+                "14.2",
+                "360"
+            ],
+            [
+                "5",
+                "98",
+                "3",
+                "22",
+                "4.8",
+                "268"
+            ]
+        ],
+        "row_count": 6,
+        "column_count": 6,
+        "quality_score": 99.43,
+        "metadata": {
+            "source": "Machine_Learning_Essentials.pdf",
+            "method": "stream",
+            "row_tolerance": 5,
+            "camelot_accuracy": 97.72,
+            "camelot_whitespace": 0.0
+        }
+    },
+    {
+        "label": "Table 1.3.1",
+        "caption": "Table1.3.1.Themainlearningparadigmsataglance.",
+        "page": 7,
+        "status": "extracted",
+        "headers": [
+            "human labelling.",
+            "",
+            "",
+            "",
+            ""
+        ],
+        "rows": [
+            [
+                "",
+                "Table 1.3.1. The m",
+                "ain learning par",
+                "adigms",
+                "at a glance."
+            ],
+            [
+                "Paradigm",
+                "Training signal",
+                "Typical goal",
+                "",
+                "Example algorithms"
+            ],
+            [
+                "Supervised",
+                "Inputs with correclabels",
+                "tPredictlabenew cases",
+                "lsfor",
+                "Linear and logistic regression,trees, SVM, neural networks"
+            ],
+            [
+                "Unsupervised",
+                "Inputs only",
+                "Discoverhstructure",
+                "idden",
+                "k-means, Gaussian mixtures,PCA"
+            ],
+            [
+                "Reinforcement",
+                "Rewardsfrom actions",
+                "-Maximiseterm reward",
+                "long-",
+                "Q-learning,policy-gradientmethods"
+            ],
+            [
+                "Self-supervise",
+                "dLabelsderivedfrom the data itself",
+                "Learn reusab resentations",
+                "le rep-",
+                "Masked-word prediction, con-trastive learning"
+            ]
+        ],
+        "row_count": 6,
+        "column_count": 5,
+        "quality_score": 90.78,
+        "metadata": {
+            "source": "Machine_Learning_Essentials.pdf",
+            "method": "stream",
+            "row_tolerance": 15,
+            "camelot_accuracy": 94.53,
+            "camelot_whitespace": 17.14
+        }
+    },
+    {
+        "label": "Table 2.3.1",
+        "caption": "Table2.3.1.Optimisationmethodscompared.",
+        "page": 13,
+        "status": "extracted",
+        "headers": [
+            "noisy regions. Adaptive automatically adjusted",
+            "optimisers, such step size.",
+            "as Adam, addition",
+            "ally give each parameter its own"
+        ],
+        "rows": [
+            [
+                "",
+                "Table 2.3.1. Opt",
+                "imisation methods c",
+                "ompared."
+            ],
+            [
+                "MethodBatch gradient descent",
+                "Cost per stepwhole dataset",
+                "Stabilityvery smooth",
+                "Typical usesmall, convex problems"
+            ],
+            [
+                "Stochastic (SGD)Mini-batch SGD",
+                "one examplesmall batch",
+                "noisybalanced",
+                "streaming or very large datastandard for neural networks"
+            ],
+            [
+                "SGD with momentumAdam",
+                "small batchsmall batch",
+                "smootherrobust default",
+                "deep networks, long valleysmost deep-learning applications"
+            ]
+        ],
+        "row_count": 4,
+        "column_count": 4,
+        "quality_score": 97.28,
+        "metadata": {
+            "source": "Machine_Learning_Essentials.pdf",
+            "method": "stream",
+            "row_tolerance": 15,
+            "camelot_accuracy": 94.11,
+            "camelot_whitespace": 5.0
+        }
+    },
+    {
+        "label": "Table 3.5.1",
+        "caption": "Table3.5.1.Ordinary,ridgeandlassoregressioncompared.",
+        "page": 18,
+        "status": "extracted",
+        "headers": [
+            "large values force all weights t",
+            "owards zero. It is",
+            "chosen using valid",
+            "ation data."
+        ],
+        "rows": [
+            [
+                "Table 3.5.1. O",
+                "rdinary, ridge and",
+                "lasso regression com",
+                "pared."
+            ],
+            [
+                "O",
+                "rdinary least squar",
+                "esRidge",
+                "Lasso"
+            ],
+            [
+                "Penalty on weights",
+                "none",
+                "sum of squares",
+                "sum of absolute values"
+            ],
+            [
+                "Direct formula available",
+                "yes",
+                "yes",
+                "no"
+            ],
+            [
+                "Sets weights exactly to zero",
+                "no",
+                "no",
+                "yes"
+            ],
+            [
+                "Handles correlated features",
+                "poorly",
+                "well",
+                "keeps one, drops others"
+            ],
+            [
+                "Main benefit",
+                "simplicity",
+                "stability",
+                "feature selection"
+            ]
+        ],
+        "row_count": 7,
+        "column_count": 4,
+        "quality_score": 98.58,
+        "metadata": {
+            "source": "Machine_Learning_Essentials.pdf",
+            "method": "stream",
+            "row_tolerance": 5,
+            "camelot_accuracy": 94.3,
+            "camelot_whitespace": 0.0
+        }
+    },
+    {
+        "label": "Table 4.4.1",
+        "caption": "Table4.4.1.Generativeversusdiscriminativeclassification.",
+        "page": 22,
+        "status": "extracted",
+        "headers": [
+            "(Chapter 6) is generative.",
+            "",
+            "",
+            "",
+            ""
+        ],
+        "rows": [
+            [
+                "Table 4",
+                ".4.1. Generative ve",
+                "rsus d",
+                "iscriminati",
+                "ve classification."
+            ],
+            [
+                "",
+                "Generative",
+                "",
+                "",
+                "Discriminative"
+            ],
+            [
+                "What it learns",
+                "how eachdata",
+                "class",
+                "produces",
+                "wheretheclass boundarylies"
+            ],
+            [
+                "Examples",
+                "Naïve Bay analysis",
+                "es, dis",
+                "criminant",
+                "logisticregression,SVM,neural nets"
+            ],
+            [
+                "With little dataWith lots of data",
+                "often betterlimited by i",
+                "ts assu",
+                "mptions",
+                "may overfitusually more accurate"
+            ],
+            [
+                "Can create new exples",
+                "am-yes",
+                "",
+                "",
+                "no"
+            ],
+            [
+                "Missing feature valu",
+                "eshandled na",
+                "turally",
+                "",
+                "need filling in first"
+            ]
+        ],
+        "row_count": 7,
+        "column_count": 5,
+        "quality_score": 88.24,
+        "metadata": {
+            "source": "Machine_Learning_Essentials.pdf",
+            "method": "stream",
+            "row_tolerance": 15,
+            "camelot_accuracy": 90.47,
+            "camelot_whitespace": 25.0
+        }
+    },
+    {
+        "label": "Table 5.3.1",
+        "caption": "Table5.3.1.Thebinaryconfusionmatrix.",
+        "page": 25,
+        "status": "extracted",
+        "headers": [
+            "",
+            "",
+            "5.3 MEASURING CLASSIFIC",
+            "ATION PERFORMANCE"
+        ],
+        "rows": [
+            [
+                "",
+                "training fold",
+                "validation fold",
+                ""
+            ],
+            [
+                "Round 1",
+                "",
+                "",
+                "score 1"
+            ],
+            [
+                "Round 2",
+                "",
+                "",
+                "score 2"
+            ],
+            [
+                "Round 3",
+                "",
+                "",
+                "score 3"
+            ],
+            [
+                "Round 4",
+                "",
+                "",
+                "score 4"
+            ],
+            [
+                "Round 5",
+                "",
+                "",
+                "score 5"
+            ]
+        ],
+        "row_count": 6,
+        "column_count": 4,
+        "quality_score": 80.21,
+        "metadata": {
+            "source": "Machine_Learning_Essentials.pdf",
+            "method": "stream",
+            "row_tolerance": 5,
+            "camelot_accuracy": 95.84,
+            "camelot_whitespace": 50.0
+        }
+    },
+    {
+        "label": "Table 5.3.2",
+        "caption": "Table5.3.2.Classificationmeasuresderivedfromtheconfusionmatrix.",
+        "page": 26,
+        "status": "extracted",
+        "headers": [
+            "problems.",
+            "",
+            ""
+        ],
+        "rows": [
+            [
+                "Ta",
+                "ble 5.3.2. Classification measures derived",
+                "from the confusion matrix."
+            ],
+            [
+                "Measure",
+                "Calculation",
+                "Question answered"
+            ],
+            [
+                "Accuracy",
+                "(TP + TN) / all",
+                "What fraction is correct?"
+            ],
+            [
+                "Precision",
+                "TP / (TP + FP)",
+                "How reliable are the alarms?"
+            ],
+            [
+                "Recall",
+                "TP / (TP + FN)",
+                "How many positives were found?"
+            ],
+            [
+                "Specificity",
+                "TN / (TN + FP)",
+                "How many negatives were cleared?"
+            ],
+            [
+                "F1 score",
+                "harmonic mean of precision and recall",
+                "Balance of the two"
+            ]
+        ],
+        "row_count": 7,
+        "column_count": 3,
+        "quality_score": 94.27,
+        "metadata": {
+            "source": "Machine_Learning_Essentials.pdf",
+            "method": "stream",
+            "row_tolerance": 5,
+            "camelot_accuracy": 97.91,
+            "camelot_whitespace": 8.33
+        }
+    },
+    {
+        "label": "Table 5.5.1",
+        "caption": "Table5.5.1.Readingtrainingandvalidationerrors.",
+        "page": 28,
+        "status": "extracted",
+        "headers": [
+            "",
+            "Table 5.5.1. R",
+            "eading training and va",
+            "lidation errors."
+        ],
+        "rows": [
+            [
+                "Training error",
+                "Validationerror",
+                "Diagnosis",
+                "Remedies"
+            ],
+            [
+                "High",
+                "High",
+                "Underfitting(high bias)",
+                "richerfeatures,moreflexiblemodel, less regularisation, longer"
+            ],
+            [
+                "Low",
+                "High",
+                "Overfitting (high",
+                "trainingmore data, regularisation, simpler"
+            ],
+            [
+                "",
+                "",
+                "variance)",
+                "model, early stopping, augmenta-tion"
+            ],
+            [
+                "Low",
+                "Low and close",
+                "Good fit",
+                "confirm once on the test set"
+            ]
+        ],
+        "row_count": 5,
+        "column_count": 4,
+        "quality_score": 96.36,
+        "metadata": {
+            "source": "Machine_Learning_Essentials.pdf",
+            "method": "stream",
+            "row_tolerance": 15,
+            "camelot_accuracy": 97.94,
+            "camelot_whitespace": 12.5
+        }
+    },
+    {
+        "label": "Table 6.1.1",
+        "caption": "Table6.1.1.Commondistancemeasuresandwheretheyareused.",
+        "page": 30,
+        "status": "extracted",
+        "headers": [
+            "two vectors, ignoring",
+            "their lengths, and is widely used for",
+            "text and embeddings."
+        ],
+        "rows": [
+            [
+                "Table",
+                "6.1.1. Common distance measures and w",
+                "here they are used."
+            ],
+            [
+                "Distance",
+                "Idea",
+                "Typical use"
+            ],
+            [
+                "EuclideanManhattan",
+                "straight-line distancesum of differences along each axis",
+                "continuous measurementsgrid-like data, robustness"
+            ],
+            [
+                "Cosine",
+                "difference in direction only",
+                "to outliersdocuments, word and im-"
+            ],
+            [
+                "Hamming",
+                "number of positions that differ",
+                "age embeddingsbinary codes, categorical"
+            ],
+            [
+                "",
+                "",
+                "data"
+            ]
+        ],
+        "row_count": 6,
+        "column_count": 3,
+        "quality_score": 92.65,
+        "metadata": {
+            "source": "Machine_Learning_Essentials.pdf",
+            "method": "stream",
+            "row_tolerance": 15,
+            "camelot_accuracy": 94.4,
+            "camelot_whitespace": 9.52
+        }
+    },
+    {
+        "label": "Table 6.2.1",
+        "caption": "Table6.2.1.k-nearestneighboursversusNaïveBayes.",
+        "page": 31,
+        "status": "extracted",
+        "headers": [
+            "Tab",
+            "le 6.2.1. k-nearest neighbours vers",
+            "us Naïve Bayes."
+        ],
+        "rows": [
+            [
+                "",
+                "k-NN",
+                "Naïve Bayes"
+            ],
+            [
+                "Training effort",
+                "none (stores data)",
+                "one pass of counting"
+            ],
+            [
+                "Prediction effort",
+                "high (compares with all data)",
+                "very low"
+            ],
+            [
+                "Main assumption",
+                "similar inputs, similar outputs",
+                "features independent within class"
+            ],
+            [
+                "Needs feature scaling",
+                "yes",
+                "no"
+            ],
+            [
+                "Many features",
+                "struggles",
+                "handles well"
+            ],
+            [
+                "Typical strength",
+                "flexible boundaries",
+                "text classification"
+            ]
+        ],
+        "row_count": 7,
+        "column_count": 3,
+        "quality_score": 98.51,
+        "metadata": {
+            "source": "Machine_Learning_Essentials.pdf",
+            "method": "stream",
+            "row_tolerance": 5,
+            "camelot_accuracy": 98.2,
+            "camelot_whitespace": 4.17
+        }
+    },
+    {
+        "label": "Table 7.2.1",
+        "caption": "Table7.2.1.Baggingversusboosting.",
+        "page": 35,
+        "status": "extracted",
+        "headers": [
+            "",
+            "Table 7.2.1. Bagging versus boo",
+            "sting."
+        ],
+        "rows": [
+            [
+                "",
+                "Bagging / random forest",
+                "Gradient boosting"
+            ],
+            [
+                "How learners are trained",
+                "independently, in parallel",
+                "one after another"
+            ],
+            [
+                "Typical base learner",
+                "deep trees",
+                "shallow trees"
+            ],
+            [
+                "Mainly reduces",
+                "variance",
+                "bias"
+            ],
+            [
+                "Risk of overfitting",
+                "low",
+                "higher; needs early stopping"
+            ],
+            [
+                "Key settings",
+                "number of trees, features per split",
+                "number of trees, depth, learning rate"
+            ]
+        ],
+        "row_count": 6,
+        "column_count": 3,
+        "quality_score": 97.39,
+        "metadata": {
+            "source": "Machine_Learning_Essentials.pdf",
+            "method": "stream",
+            "row_tolerance": 5,
+            "camelot_accuracy": 99.1,
+            "camelot_whitespace": 9.52
+        }
+    },
+    {
+        "label": "Table 7.3.1",
+        "caption": "Table7.3.1.Commonkernels.",
+        "page": 36,
+        "status": "extracted",
+        "headers": [
+            "",
+            "",
+            "Table 7.3.1. Common kernels.",
+            ""
+        ],
+        "rows": [
+            [
+                "Kernel",
+                "",
+                "Effect",
+                "Settings to tune"
+            ],
+            [
+                "Linear",
+                "",
+                "straight boundaries in the originalspace",
+                "C only"
+            ],
+            [
+                "Polynomial",
+                "",
+                "boundaries built from feature inter-actions",
+                "degree, C"
+            ],
+            [
+                "Radialbasistion",
+                "func-",
+                "smooth, flexible, local boundaries",
+                "width (gamma), C"
+            ]
+        ],
+        "row_count": 4,
+        "column_count": 4,
+        "quality_score": 81.23,
+        "metadata": {
+            "source": "Machine_Learning_Essentials.pdf",
+            "method": "stream",
+            "row_tolerance": 15,
+            "camelot_accuracy": 99.92,
+            "camelot_whitespace": 30.0
+        }
+    },
+    {
+        "label": "Table 8.2.1",
+        "caption": "Table8.2.1.Activationfunctionsataglance.",
+        "page": 40,
+        "status": "extracted",
+        "headers": [
+            "CHAPTER 8 NEUR",
+            "AL NETWORKS",
+            ""
+        ],
+        "rows": [
+            [
+                "",
+                "Table 8.2.1. Act",
+                "ivation functions at a glance."
+            ],
+            [
+                "Name",
+                "Output range",
+                "Typical role and notes"
+            ],
+            [
+                "Sigmoidtanh",
+                "0 to 1−1 to 1",
+                "output for binary classification; saturatescentred on zero; saturates; common in recurrent"
+            ],
+            [
+                "ReLU",
+                "0 upwards",
+                "netsdefault for hidden layers; fast and simple"
+            ],
+            [
+                "Leaky ReLUSoftmax",
+                "all values0 to 1, sums to 1",
+                "small slope for negatives avoids “dead” unitsoutput layer for multiclass classification"
+            ]
+        ],
+        "row_count": 5,
+        "column_count": 3,
+        "quality_score": 95.94,
+        "metadata": {
+            "source": "Machine_Learning_Essentials.pdf",
+            "method": "stream",
+            "row_tolerance": 15,
+            "camelot_accuracy": 94.86,
+            "camelot_whitespace": 11.11
+        }
+    },
+    {
+        "label": "Table 9.3.1",
+        "caption": "Table9.3.1.Summaryoftheunsupervisedmethodsinthischapter.",
+        "page": 46,
+        "status": "extracted",
+        "headers": [
+            "with large reconstruct",
+            "ion error.",
+            "",
+            ""
+        ],
+        "rows": [
+            [
+                "Table",
+                "9.3.1. Summary of the unsup",
+                "ervised methods in t",
+                "his chapter."
+            ],
+            [
+                "Method",
+                "Output",
+                "How it is fitted",
+                "Main choice"
+            ],
+            [
+                "k-means",
+                "one cluster per exam-ple",
+                "assign–updaterounds",
+                "number of clusters"
+            ],
+            [
+                "Gaussian mixtur",
+                "emembership probabili-ties",
+                "expectation–maximisation",
+                "number and shapeof components"
+            ],
+            [
+                "DBSCAN",
+                "clusters of any shape,plus noise",
+                "density search",
+                "neighbourhoodsize"
+            ],
+            [
+                "PCA",
+                "compact coordinates",
+                "eigen-decomposition",
+                "number of compo-nents"
+            ],
+            [
+                "Autoencoder",
+                "learned compact code",
+                "back-propagation",
+                "size ofthe bottle-neck"
+            ]
+        ],
+        "row_count": 7,
+        "column_count": 4,
+        "quality_score": 97.81,
+        "metadata": {
+            "source": "Machine_Learning_Essentials.pdf",
+            "method": "stream",
+            "row_tolerance": 15,
+            "camelot_accuracy": 97.5,
+            "camelot_whitespace": 6.25
+        }
+    },
+    {
+        "label": "Table A.1.1",
+        "caption": "TableA.1.1.Apracticalguidetothealgorithmsinthisbook.",
+        "page": 47,
+        "status": "extracted",
+        "headers": [
+            "Table",
+            "A.1.1. A prac",
+            "tical guide to",
+            "the algorithms",
+            "in this book."
+        ],
+        "rows": [
+            [
+                "Algorithm",
+                "Interpret-ability",
+                "Needsscaling",
+                "Scalestobig data",
+                "Best suited for"
+            ],
+            [
+                "Linear / logistic re-gression",
+                "high",
+                "yes",
+                "yes",
+                "baselines,explanation,many sparse features"
+            ],
+            [
+                "k-nearestneigh-bours",
+                "medium",
+                "yes",
+                "slow",
+                "small,low-dimensionaldata"
+            ],
+            [
+                "Naïve BayesDecision tree",
+                "mediumhigh",
+                "nono",
+                "yesyes",
+                "text classificationreadable rules, mixed fea-"
+            ],
+            [
+                "Random forest",
+                "medium",
+                "no",
+                "yes",
+                "ture typesrobust default for tables"
+            ],
+            [
+                "Gradient boostingKernel SVM",
+                "lowlow",
+                "noyes",
+                "yesslow",
+                "highest accuracy on tablesmedium-sized,high-"
+            ],
+            [
+                "Neural network",
+                "low",
+                "yes",
+                "yes",
+                "dimensional dataimages, audio,text, very"
+            ],
+            [
+                "",
+                "",
+                "",
+                "",
+                "large data"
+            ]
+        ],
+        "row_count": 8,
+        "column_count": 5,
+        "quality_score": 94.69,
+        "metadata": {
+            "source": "Machine_Learning_Essentials.pdf",
+            "method": "stream",
+            "row_tolerance": 15,
+            "camelot_accuracy": 98.76,
+            "camelot_whitespace": 8.89
+        }
+    }
+]

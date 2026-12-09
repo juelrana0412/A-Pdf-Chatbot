@@ -1,0 +1,200 @@
+[
+    {
+        "label": "Figure 1.5.1",
+        "caption": "Figure 1.5.1. The iterative machine learning workflow. The test set is used only once, after all tuning is",
+        "page": 8,
+        "image_path": "extracted/figures/page_8_Figure_1_5_1.png",
+        "type": "figure",
+        "metadata": {
+            "source": "Machine_Learning_Essentials.pdf",
+            "format": "png"
+        }
+    },
+    {
+        "label": "Figure 2.2.1",
+        "caption": "Figure 2.2.1. Left: Gaussian curves with different means and spreads. Right: contours of a two-",
+        "page": 12,
+        "image_path": "extracted/figures/page_12_Figure_2_2_1.png",
+        "type": "figure",
+        "metadata": {
+            "source": "Machine_Learning_Essentials.pdf",
+            "format": "png"
+        }
+    },
+    {
+        "label": "Figure 2.3.1",
+        "caption": "Figure 2.3.1. Gradient descent on a long, narrow valley. A modest learning rate (left) converges smoothly",
+        "page": 13,
+        "image_path": "extracted/figures/page_13_Figure_2_3_1.png",
+        "type": "figure",
+        "metadata": {
+            "source": "Machine_Learning_Essentials.pdf",
+            "format": "png"
+        }
+    },
+    {
+        "label": "Figure 3.2.1",
+        "caption": "Figure 3.2.1. A least-squares line fitted to 30 noisy observations. The dotted segments are residuals; the",
+        "page": 16,
+        "image_path": "extracted/figures/page_16_Figure_3_2_1.png",
+        "type": "figure",
+        "metadata": {
+            "source": "Machine_Learning_Essentials.pdf",
+            "format": "png"
+        }
+    },
+    {
+        "label": "Figure 3.3.1",
+        "caption": "Figure 3.3.1 illustrates both failures on 15 noisy samples of a wave. A straight line cannot",
+        "page": 17,
+        "image_path": "extracted/figures/page_17_Figure_3_3_1.png",
+        "type": "figure",
+        "metadata": {
+            "source": "Machine_Learning_Essentials.pdf",
+            "format": "png"
+        }
+    },
+    {
+        "label": "Figure 3.4.1",
+        "caption": "Figure 3.4.1. As complexity grows, bias falls and variance rises. Error on new data is lowest in between.",
+        "page": 18,
+        "image_path": "extracted/figures/page_18_Figure_3_4_1.png",
+        "type": "figure",
+        "metadata": {
+            "source": "Machine_Learning_Essentials.pdf",
+            "format": "png"
+        }
+    },
+    {
+        "label": "Figure 4.1.1",
+        "caption": "Figure 4.1.1. Left: the sigmoid function. Right: probability of class 1 predicted by logistic regression on",
+        "page": 21,
+        "image_path": "extracted/figures/page_21_Figure_4_1_1.png",
+        "type": "figure",
+        "metadata": {
+            "source": "Machine_Learning_Essentials.pdf",
+            "format": "png"
+        }
+    },
+    {
+        "label": "Figure 5.2.1",
+        "caption": "Figure 5.2.1. Five-fold cross-validation. Every example is used for validation exactly once.",
+        "page": 25,
+        "image_path": "extracted/figures/page_25_Figure_5_2_1.png",
+        "type": "figure",
+        "metadata": {
+            "source": "Machine_Learning_Essentials.pdf",
+            "format": "png"
+        }
+    },
+    {
+        "label": "Figure 5.3.1",
+        "caption": "Figure 5.3.1. ROC curves for two classifiers on the same test data.",
+        "page": 27,
+        "image_path": "extracted/figures/page_27_Figure_5_3_1.png",
+        "type": "figure",
+        "metadata": {
+            "source": "Machine_Learning_Essentials.pdf",
+            "format": "png"
+        }
+    },
+    {
+        "label": "Figure 5.5.1",
+        "caption": "Figure 5.5.1. Training and validation loss during training. The widening gap after the dashed line",
+        "page": 27,
+        "image_path": "extracted/figures/page_27_Figure_5_5_1.png",
+        "type": "figure",
+        "metadata": {
+            "source": "Machine_Learning_Essentials.pdf",
+            "format": "png"
+        }
+    },
+    {
+        "label": "Figure 6.1.1",
+        "caption": "Figure 6.1.1. Decision regions of k-NN on two interleaved crescents. One neighbour overfits; seventy-",
+        "page": 29,
+        "image_path": "extracted/figures/page_29_Figure_6_1_1.png",
+        "type": "figure",
+        "metadata": {
+            "source": "Machine_Learning_Essentials.pdf",
+            "format": "png"
+        }
+    },
+    {
+        "label": "Figure 7.1.1",
+        "caption": "Figure 7.1.1. A two-level decision tree for loan approval. Every path from the root to a leaf is a readable",
+        "page": 33,
+        "image_path": "extracted/figures/page_33_Figure_7_1_1.png",
+        "type": "figure",
+        "metadata": {
+            "source": "Machine_Learning_Essentials.pdf",
+            "format": "png"
+        }
+    },
+    {
+        "label": "Figure 7.1.2",
+        "caption": "Figure 7.1.2. Three impurity measures for a two-class group, as the proportion of one class varies.",
+        "page": 34,
+        "image_path": "extracted/figures/page_34_Figure_7_1_2.png",
+        "type": "figure",
+        "metadata": {
+            "source": "Machine_Learning_Essentials.pdf",
+            "format": "png"
+        }
+    },
+    {
+        "label": "Figure 7.3.1",
+        "caption": "Figure 7.3.1. Left: a linear SVM with its margin (dashed) and support vectors (circled). Right: a kernel",
+        "page": 36,
+        "image_path": "extracted/figures/page_36_Figure_7_3_1.png",
+        "type": "figure",
+        "metadata": {
+            "source": "Machine_Learning_Essentials.pdf",
+            "format": "png"
+        }
+    },
+    {
+        "label": "Figure 8.1.1",
+        "caption": "Figure 8.1.1. A fully connected network with three inputs, two hidden layers of four units, and two",
+        "page": 39,
+        "image_path": "extracted/figures/page_39_Figure_8_1_1.png",
+        "type": "figure",
+        "metadata": {
+            "source": "Machine_Learning_Essentials.pdf",
+            "format": "png"
+        }
+    },
+    {
+        "label": "Figure 8.2.1",
+        "caption": "Figure 8.2.1. Common activation functions.",
+        "page": 39,
+        "image_path": "extracted/figures/page_39_Figure_8_2_1.png",
+        "type": "figure",
+        "metadata": {
+            "source": "Machine_Learning_Essentials.pdf",
+            "format": "png"
+        }
+    },
+    {
+        "label": "Figure 9.1.1",
+        "caption": "Figure 9.1.1. k-means with three clusters. Crosses mark the centroids after 1, 2 and 10 rounds; starting",
+        "page": 43,
+        "image_path": "extracted/figures/page_43_Figure_9_1_1.png",
+        "type": "figure",
+        "metadata": {
+            "source": "Machine_Learning_Essentials.pdf",
+            "format": "png"
+        }
+    },
+    {
+        "label": "Figure 9.3.1",
+        "caption": "Figure 9.3.1. Left: the two principal directions of correlated two-dimensional data. Right: explained",
+        "page": 45,
+        "image_path": "extracted/figures/page_45_Figure_9_3_1.png",
+        "type": "figure",
+        "metadata": {
+            "source": "Machine_Learning_Essentials.pdf",
+            "format": "png"
+        }
+    }
+]
