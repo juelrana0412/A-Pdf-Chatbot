@@ -22,7 +22,10 @@ class QAService:
 
         route = self.router.route(question)
 
-        # Figure RAG
+        # --------------------------------
+        # 1. Figure RAG
+        # --------------------------------
+
         if route["type"] == "figure":
 
             result = self.figure_service.answer(
@@ -46,16 +49,18 @@ class QAService:
                 ),
                 "sources": [
                     {
-                        "chunk_id": item["figure_id"],
-                        "page": item["page"],
+                        "chunk_id": figures[0]["figure_id"],
+                        "page": figures[0]["page"],
                         "score": 1.0
                     }
-                    for item in figures
                 ],
                 "calculation": None
             }
 
-        # Table RAG
+        # --------------------------------
+        # 2. Table RAG
+        # --------------------------------
+
         if route["type"] == "table":
 
             result = self.table_service.answer(
@@ -79,19 +84,22 @@ class QAService:
                 ),
                 "sources": [
                     {
-                        "chunk_id": item["table_id"],
-                        "page": item["page"],
+                        "chunk_id": tables[0]["table_id"],
+                        "page": tables[0]["page"],
                         "score": 1.0
                     }
-                    for item in tables
                 ],
                 "calculation": None
             }
 
-        # Calculator
+        # --------------------------------
+        # 3. Calculator
+        # --------------------------------
+
         expression = self.detect_calculation(question)
 
         if expression:
+
             calculation = self.calculator.calculate(expression)
 
             if calculation["success"]:
@@ -105,47 +113,102 @@ class QAService:
                     "calculation": calculation
                 }
 
-        # Text RAG
+        # --------------------------------
+        # 4. Text RAG
+        # --------------------------------
+
         retrieved_chunks = self.retriever.retrieve(question)
 
+        if not retrieved_chunks:
+            return {
+                "question": question,
+                "answer": (
+                    "I could not find relevant information "
+                    "in the provided PDF."
+                ),
+                "sources": [],
+                "calculation": None
+            }
+
+        # Keep all retrieved chunks for LLM context
         context = "\n\n".join(
             f"[Page {chunk['page']}]\n{chunk['text']}"
             for chunk in retrieved_chunks
         )
 
         prompt = f"""
-Answer the user's question using ONLY the context below.
+You are a helpful PDF question-answering assistant.
 
-Context:
+Answer the user's question using ONLY the provided PDF context.
+
+PDF CONTEXT:
 {context}
 
-Question:
+USER QUESTION:
 {question}
 
-Instructions:
-- Answer clearly.
-- Do not invent information.
-- If the context does not contain the answer, say so.
-- Mention relevant page numbers.
+INSTRUCTIONS:
+
+1. Answer accurately and clearly using the provided context.
+2. Do not invent facts, definitions, formulas, or examples.
+3. If the context does not contain enough information, clearly say so.
+4. Keep the answer concise and avoid unnecessary repetition.
+5. Use headings and bullet points only when helpful.
+6. Do not list all retrieved pages or sources in your answer.
+   Source references are displayed separately by the application.
+
+MATHEMATICAL FORMATTING:
+
+7. Write all mathematical expressions using valid LaTeX.
+8. For inline equations, use:
+   \\( y = mx + b \\)
+
+9. For standalone equations, use:
+   \\[
+   y = mx + b
+   \\]
+
+10. Never put semicolons between mathematical symbols.
+11. Never use malformed LaTeX such as:
+    [ y ;=; mx ;+; b ]
+
+12. Use proper LaTeX commands, subscripts, superscripts,
+    fractions, summations, and Greek letters when needed.
+13. Do not create an equation if it is not supported by the PDF context.
+14. Explain the meaning of an equation when relevant.
+
+Return only the final answer.
 """
 
         answer = self.llm.generate_response(prompt)
+
+        # Select only the most relevant source
+        best_chunk = max(
+            retrieved_chunks,
+            key=lambda chunk: chunk.get(
+                "reranker_score",
+                chunk.get("score", 0.0)
+            )
+        )
 
         return {
             "question": question,
             "answer": answer,
             "sources": [
                 {
-                    "chunk_id": chunk["chunk_id"],
-                    "page": chunk["page"],
-                    "score": chunk["score"]
+                    "chunk_id": best_chunk["chunk_id"],
+                    "page": best_chunk["page"],
+                    "score": best_chunk.get(
+                        "reranker_score",
+                        best_chunk.get("score", 0.0)
+                    )
                 }
-                for chunk in retrieved_chunks
             ],
             "calculation": None
         }
 
     def detect_calculation(self, question: str):
+
         import re
 
         match = re.search(

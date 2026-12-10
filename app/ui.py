@@ -2,6 +2,7 @@
 import streamlit as st
 import requests
 import json
+import re
 
 from pathlib import Path
 from datetime import datetime
@@ -31,6 +32,72 @@ st.caption(
     "Ask questions about text, figures, tables, and calculations "
     "from Machine Learning Essentials."
 )
+
+
+# ---------------- MATH FORMATTING ----------------
+
+def format_math(text):
+
+    if not text:
+        return text
+
+    # Convert LaTeX display delimiters to Streamlit-compatible delimiters
+    text = re.sub(
+        r"\\\[(.*?)\\\]",
+        lambda m: "$$\n" + m.group(1).strip() + "\n$$",
+        text,
+        flags=re.DOTALL
+    )
+
+    # Convert LaTeX inline delimiters
+    text = re.sub(
+        r"\\\((.*?)\\\)",
+        lambda m: "$" + m.group(1).strip() + "$",
+        text,
+        flags=re.DOTALL
+    )
+
+    # Convert malformed square-bracketed equations
+    def normalize_equation(match):
+
+        equation = match.group(1).strip()
+
+        # Only process bracketed content that looks like a LaTeX equation
+        if "\\" not in equation:
+            return match.group(0)
+
+        if not re.search(r"[=+\-*/^_]", equation):
+            return match.group(0)
+
+        equation = equation.replace(";", " ")
+        equation = equation.replace(r"\_", "_")
+
+        # Fix coefficient-variable formatting, e.g. beta_i,x_i
+        equation = re.sub(
+            r",\s*(?=[a-zA-Z\\])",
+            " ",
+            equation
+        )
+
+        equation = re.sub(r"\s+", " ", equation).strip()
+
+        return f"\n$$\n{equation}\n$$\n"
+
+    text = re.sub(
+        r"\[\s*(.*?)\s*\]",
+        normalize_equation,
+        text,
+        flags=re.DOTALL
+    )
+
+    # Convert simple parenthesized LaTeX symbols into inline math
+    text = re.sub(
+        r"(?<![A-Za-z])\(\s*(\\[A-Za-z]+(?:_[A-Za-z0-9{}]+)?(?:\^[A-Za-z0-9{}]+)?)\s*\)",
+        r"$\1$",
+        text
+    )
+
+    return text
 
 
 # ---------------- LOAD METADATA ----------------
@@ -252,7 +319,7 @@ for message in st.session_state.messages:
 
     with st.chat_message(message["role"]):
 
-        st.markdown(message["content"])
+        st.markdown(format_math(message["content"]))
 
         if message.get("sources"):
             display_evidence(message["sources"])
@@ -303,7 +370,7 @@ if question:
 
                 data = response.json()
 
-                answer = data["answer"]
+                answer = format_math(data["answer"])
 
                 sources = data.get("sources", [])
 
