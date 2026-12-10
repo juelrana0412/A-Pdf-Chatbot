@@ -1,16 +1,16 @@
 [
     {
         "label": "Table 1.2.1",
-        "caption": "Table1.2.1.Atoyhousingdataset.Eachrowisoneexample;thelastcolumnisthetarget.",
+        "caption": "Table 1.2.1. A toy housing dataset. Each row is one example; the last column is the target.",
         "page": 6,
         "status": "extracted",
         "headers": [
-            "Tabl",
-            "e 1.2.1. A toy h",
-            "ousing datase",
-            "t. Each row is o",
-            "ne example; the last column i",
-            "s the target."
+            "",
+            "Table 1.2.1. A toy housing dataset. Each row is one example; the last column is the target.",
+            "",
+            "",
+            "",
+            ""
         ],
         "rows": [
             [
@@ -64,18 +64,21 @@
         ],
         "row_count": 6,
         "column_count": 6,
-        "quality_score": 99.43,
+        "quality_score": 80.13,
         "metadata": {
             "source": "Machine_Learning_Essentials.pdf",
-            "method": "stream",
-            "row_tolerance": 5,
-            "camelot_accuracy": 97.72,
-            "camelot_whitespace": 0.0
+            "method": "camelot_stream",
+            "configuration": {
+                "row_tol": 5,
+                "column_tol": 0
+            },
+            "parser_accuracy": 97.7203905148714,
+            "parser_whitespace": 11.904761904761903
         }
     },
     {
         "label": "Table 1.3.1",
-        "caption": "Table1.3.1.Themainlearningparadigmsataglance.",
+        "caption": "Table 1.3.1. The main learning paradigms at a glance.",
         "page": 7,
         "status": "extracted",
         "headers": [
@@ -88,10 +91,10 @@
         "rows": [
             [
                 "",
-                "Table 1.3.1. The m",
-                "ain learning par",
-                "adigms",
-                "at a glance."
+                "",
+                "Table 1.3.1. The main learning paradigms at a glance.",
+                "",
+                ""
             ],
             [
                 "Paradigm",
@@ -102,114 +105,144 @@
             ],
             [
                 "Supervised",
-                "Inputs with correclabels",
-                "tPredictlabenew cases",
-                "lsfor",
-                "Linear and logistic regression,trees, SVM, neural networks"
+                "Inputs with correct labels",
+                "Predict labels new cases",
+                "for",
+                "Linear and logistic regression, trees, SVM, neural networks"
             ],
             [
                 "Unsupervised",
                 "Inputs only",
-                "Discoverhstructure",
-                "idden",
-                "k-means, Gaussian mixtures,PCA"
+                "Discover structure",
+                "hidden",
+                "k-means, Gaussian mixtures, PCA"
             ],
             [
                 "Reinforcement",
-                "Rewardsfrom actions",
-                "-Maximiseterm reward",
+                "Rewards from actions",
+                "Maximise term reward",
                 "long-",
-                "Q-learning,policy-gradientmethods"
+                "Q-learning, policy-gradient methods"
             ],
             [
-                "Self-supervise",
-                "dLabelsderivedfrom the data itself",
-                "Learn reusab resentations",
-                "le rep-",
-                "Masked-word prediction, con-trastive learning"
+                "Self-supervised",
+                "Labels derived from the data itself",
+                "resentations",
+                "Learn reusable rep-",
+                "Masked-word prediction, contrastive learning"
             ]
         ],
         "row_count": 6,
         "column_count": 5,
-        "quality_score": 90.78,
+        "quality_score": 76.72,
         "metadata": {
             "source": "Machine_Learning_Essentials.pdf",
-            "method": "stream",
-            "row_tolerance": 15,
-            "camelot_accuracy": 94.53,
-            "camelot_whitespace": 17.14
+            "method": "camelot_stream",
+            "configuration": {
+                "row_tol": 15,
+                "column_tol": 10
+            },
+            "parser_accuracy": 94.5308633320298,
+            "parser_whitespace": 25.71428571428571
         }
     },
     {
         "label": "Table 2.3.1",
-        "caption": "Table2.3.1.Optimisationmethodscompared.",
+        "caption": "Table 2.3.1. Optimisation methods compared.",
         "page": 13,
         "status": "extracted",
         "headers": [
-            "noisy regions. Adaptive automatically adjusted",
-            "optimisers, such step size.",
-            "as Adam, addition",
-            "ally give each parameter its own"
+            "noisy regions. Adaptive optimisers, such as Adam, additionally give each parameter its own",
+            "",
+            "",
+            ""
         ],
         "rows": [
             [
+                "automatically adjusted step size.",
                 "",
-                "Table 2.3.1. Opt",
-                "imisation methods c",
-                "ompared."
+                "",
+                ""
             ],
             [
-                "MethodBatch gradient descent",
-                "Cost per stepwhole dataset",
-                "Stabilityvery smooth",
-                "Typical usesmall, convex problems"
+                "",
+                "",
+                "Table 2.3.1. Optimisation methods compared.",
+                ""
             ],
             [
-                "Stochastic (SGD)Mini-batch SGD",
-                "one examplesmall batch",
-                "noisybalanced",
-                "streaming or very large datastandard for neural networks"
+                "Method",
+                "Cost per step",
+                "Stability",
+                "Typical use"
             ],
             [
-                "SGD with momentumAdam",
-                "small batchsmall batch",
-                "smootherrobust default",
-                "deep networks, long valleysmost deep-learning applications"
+                "Batch gradient descent",
+                "whole dataset",
+                "very smooth",
+                "small, convex problems"
+            ],
+            [
+                "Stochastic (SGD)",
+                "one example",
+                "noisy",
+                "streaming or very large data"
+            ],
+            [
+                "Mini-batch SGD",
+                "small batch",
+                "balanced",
+                "standard for neural networks"
+            ],
+            [
+                "SGD with momentum",
+                "small batch",
+                "smoother",
+                "deep networks, long valleys"
+            ],
+            [
+                "Adam",
+                "small batch",
+                "robust default",
+                "most deep-learning applications"
             ]
         ],
-        "row_count": 4,
+        "row_count": 8,
         "column_count": 4,
-        "quality_score": 97.28,
+        "quality_score": 82.47,
         "metadata": {
             "source": "Machine_Learning_Essentials.pdf",
-            "method": "stream",
-            "row_tolerance": 15,
-            "camelot_accuracy": 94.11,
-            "camelot_whitespace": 5.0
+            "method": "camelot_stream",
+            "configuration": {
+                "row_tol": 5,
+                "column_tol": 0
+            },
+            "parser_accuracy": 94.11103411796573,
+            "parser_whitespace": 25.0
         }
     },
     {
         "label": "Table 3.5.1",
-        "caption": "Table3.5.1.Ordinary,ridgeandlassoregressioncompared.",
+        "caption": "Table 3.5.1. Ordinary, ridge and lasso regression compared.",
         "page": 18,
         "status": "extracted",
         "headers": [
-            "large values force all weights t",
-            "owards zero. It is",
-            "chosen using valid",
-            "ation data."
+            "large values force all weights towards zero. It is chosen using validation data.",
+            "",
+            "",
+            ""
         ],
         "rows": [
             [
-                "Table 3.5.1. O",
-                "rdinary, ridge and",
-                "lasso regression com",
-                "pared."
+                "",
+                "Table 3.5.1. Ordinary, ridge and lasso regression compared.",
+                "",
+                ""
             ],
             [
-                "O",
-                "rdinary least squar",
-                "esRidge",
+                "",
+                "Ordinary least squares",
+                "Ridge",
                 "Lasso"
             ],
             [
@@ -245,242 +278,644 @@
         ],
         "row_count": 7,
         "column_count": 4,
-        "quality_score": 98.58,
+        "quality_score": 83.16,
         "metadata": {
             "source": "Machine_Learning_Essentials.pdf",
-            "method": "stream",
-            "row_tolerance": 5,
-            "camelot_accuracy": 94.3,
-            "camelot_whitespace": 0.0
+            "method": "camelot_stream",
+            "configuration": {
+                "row_tol": 5,
+                "column_tol": 0
+            },
+            "parser_accuracy": 94.30209689254559,
+            "parser_whitespace": 21.875
         }
     },
     {
         "label": "Table 4.4.1",
-        "caption": "Table4.4.1.Generativeversusdiscriminativeclassification.",
+        "caption": "Table 4.4.1. Generative versus discriminative classification.",
         "page": 22,
         "status": "extracted",
         "headers": [
-            "(Chapter 6) is generative.",
-            "",
-            "",
-            "",
+            "18",
+            "CH",
+            "APTER4 LINEARMODELSFORCLASSIFICATION",
             ""
         ],
         "rows": [
             [
-                "Table 4",
-                ".4.1. Generative ve",
-                "rsus d",
-                "iscriminati",
-                "ve classification."
+                "",
+                "Defi",
+                "nition4.3.1(Softmax(multinomial)regression). Sof",
+                "tmaxregressionextendslogistic"
             ],
             [
                 "",
+                "regr",
+                "essiontomanyclasses. Itlearnsaseparateweightv",
+                "ectorforeachclass,computes"
+            ],
+            [
+                "",
+                "one",
+                "scoreperclass,andconvertsthescoresintoprobabil",
+                "itieswiththesoftmaxfunction."
+            ],
+            [
+                "",
+                "Itis",
+                "thestandardoutputlayerofneural-networkclassifie",
+                "rs."
+            ],
+            [
+                "On",
+                "e-v",
+                "ersus-rest. One-versus-restisastrategyformulticlass",
+                "problemsthattrainsonebinary"
+            ],
+            [
+                "cla",
+                "ssifi",
+                "erperclass,eachseparatingthatclassfromalltheoth",
+                "ers,andpredictstheclasswhose"
+            ],
+            [
+                "cla",
+                "ssifi",
+                "erismostconfident. Itallowsanybinarymethodto",
+                "handlemanyclasses."
+            ],
+            [
+                "",
+                "Work",
+                "edExample:Fromscorestoprobabilities",
+                ""
+            ],
+            [
+                "",
+                "Ath",
+                "ree-class modeloutputsscoresof2.0 for“cat”, 1.0 f",
+                "or“dog”and0.1for“rabbit”."
+            ],
+            [
+                "",
+                "Soft",
+                "maxconvertsthesetoprobabilitiesofabout66%,24%",
+                "and10%. Themodelpredicts"
+            ],
+            [
+                "“",
+                "cat”",
+                ",butitisnoticeablylesscertainthanthegapbetween",
+                "therawscoresmightsuggest."
+            ],
+            [
+                "4.",
+                "4",
+                "Generative and Discriminative App",
+                "roaches"
+            ],
+            [
+                "Di",
+                "scri",
+                "minativemodel. Adiscriminativemodellearnsthebou",
+                "ndarybetweenclassesdirectly—"
+            ],
+            [
+                "it",
+                "estim",
+                "ates the probability of each class given the featur",
+                "es, without describing how the"
+            ],
+            [
+                "fea",
+                "ture",
+                "sthemselvesaredistributed. Logisticregression,su",
+                "pportvectormachinesandmost"
+            ],
+            [
+                "ne",
+                "ural",
+                "networksarediscriminative.",
+                ""
+            ],
+            [
+                "Ge",
+                "ner",
+                "ative model. A generative model learns how the da",
+                "ta of each class are produced—"
+            ],
+            [
+                "the",
+                "typ",
+                "ical feature values for each class and how commo",
+                "n each class is—and then uses"
+            ],
+            [
+                "Ba",
+                "yes’",
+                "theoremtodecidewhichclassmostprobablyproduc",
+                "edanewexample. NaïveBayes"
+            ],
+            [
+                "(C",
+                "hapt",
+                "er6)isgenerative.",
+                ""
+            ],
+            [
+                "",
+                "",
+                "Table4.4.1.Generativeversusdiscriminative",
+                "classification."
+            ],
+            [
+                "",
+                "",
                 "Generative",
-                "",
-                "",
                 "Discriminative"
             ],
             [
-                "What it learns",
-                "how eachdata",
-                "class",
-                "produces",
-                "wheretheclass boundarylies"
-            ],
-            [
-                "Examples",
-                "Naïve Bay analysis",
-                "es, dis",
-                "criminant",
-                "logisticregression,SVM,neural nets"
-            ],
-            [
-                "With little dataWith lots of data",
-                "often betterlimited by i",
-                "ts assu",
-                "mptions",
-                "may overfitusually more accurate"
-            ],
-            [
-                "Can create new exples",
-                "am-yes",
                 "",
                 "",
+                "Whatitlearns how each class produces",
+                "where the class boundary"
+            ],
+            [
+                "",
+                "",
+                "data",
+                "lies"
+            ],
+            [
+                "",
+                "",
+                "Examples Naïve Bayes, discriminant",
+                "logistic regression, SVM,"
+            ],
+            [
+                "",
+                "",
+                "analysis",
+                "neuralnets"
+            ],
+            [
+                "",
+                "",
+                "Withlittledata oftenbetter",
+                "mayoverfit"
+            ],
+            [
+                "",
+                "",
+                "Withlotsofdata limitedbyitsassumptions",
+                "usuallymoreaccurate"
+            ],
+            [
+                "",
+                "",
+                "Can create new examyes",
                 "no"
             ],
             [
-                "Missing feature valu",
-                "eshandled na",
-                "turally",
                 "",
-                "need filling in first"
+                "",
+                "ples",
+                ""
+            ],
+            [
+                "",
+                "",
+                "Missingfeaturevalues handlednaturally",
+                "needfillinginfirst"
+            ],
+            [
+                "",
+                "Key",
+                "Idea Linearandlogisticregressionfollowthesam",
+                "erecipe: aweightedsumof"
+            ],
+            [
+                "",
+                "feat",
+                "ures,afunctionthatconvertsthesumintoapredictio",
+                "noftherightkind,andaloss"
+            ],
+            [
+                "",
+                "deri",
+                "vedfromlikelihood. Thisrecipe,knownasthegener",
+                "alisedlinearmodel,extendsto"
             ]
         ],
-        "row_count": 7,
-        "column_count": 5,
-        "quality_score": 88.24,
+        "row_count": 34,
+        "column_count": 4,
+        "quality_score": 80.06,
         "metadata": {
             "source": "Machine_Learning_Essentials.pdf",
-            "method": "stream",
-            "row_tolerance": 15,
-            "camelot_accuracy": 90.47,
-            "camelot_whitespace": 25.0
+            "method": "pdfplumber",
+            "configuration": {
+                "vertical_strategy": "text",
+                "horizontal_strategy": "text"
+            },
+            "parser_accuracy": null,
+            "parser_whitespace": null
         }
     },
     {
         "label": "Table 5.3.1",
-        "caption": "Table5.3.1.Thebinaryconfusionmatrix.",
+        "caption": "Table 5.3.1. The binary confusion matrix.",
         "page": 25,
         "status": "extracted",
         "headers": [
             "",
-            "",
-            "5.3 MEASURING CLASSIFIC",
-            "ATION PERFORMANCE"
+            "Round1",
+            "score1"
         ],
         "rows": [
             [
                 "",
-                "training fold",
-                "validation fold",
+                "Round2",
+                "score2"
+            ],
+            [
+                "",
+                "Round3",
+                "score3"
+            ],
+            [
+                "",
+                "Round4",
+                "score4"
+            ],
+            [
+                "",
+                "Round5",
+                "score5"
+            ],
+            [
+                "",
+                "Cross-validationscore=averageofthefivescores",
                 ""
             ],
             [
-                "Round 1",
-                "",
-                "",
-                "score 1"
+                "Figure",
+                "5.2.1.Five-foldcross-validation.Everyexampleisusedforvalidation",
+                "exactlyonce."
             ],
             [
-                "Round 2",
-                "",
-                "",
-                "score 2"
+                "Stratifiedc",
+                "ross-validation. Stratifiedcross-validationbuildsthefoldsso",
+                "thateachonecon-"
             ],
             [
-                "Round 3",
-                "",
-                "",
-                "score 3"
+                "tainsthesa",
+                "meproportionofeveryclassasthefulldataset. Itisessentialw",
+                "hensomeclasses"
             ],
             [
-                "Round 4",
+                "arerare.",
                 "",
-                "",
-                "score 4"
+                ""
             ],
             [
-                "Round 5",
+                "Leave-one-",
+                "outcross-validation. Leave-one-outcross-validationistheextr",
+                "emecaseinwhich"
+            ],
+            [
+                "eachfoldco",
+                "ntainsasingleexample. Itusesthedataasfullyaspossiblebu",
+                "trequirestraining"
+            ],
+            [
+                "asmanym",
+                "odelsasthereareexamples.",
+                ""
+            ],
+            [
+                "Nested cro",
+                "ss-validation. Nested cross-validation places one cross-validat",
+                "ion loop, used to"
+            ],
+            [
+                "tunehyper",
+                "parameters,insideanother,usedtoestimatefinalperformanc",
+                "e. Itpreventsthe"
+            ],
+            [
+                "optimisticb",
+                "iasthatariseswhenthesamefoldsareusedbothtochooseam",
+                "odelandtoreport"
+            ],
+            [
+                "itsscore.",
                 "",
+                ""
+            ],
+            [
+                "5.3 Me",
+                "asuring Classification Performance",
+                ""
+            ],
+            [
+                "Definitio",
+                "n5.3.1(Confusionmatrix). Aconfusionmatrixisatablethatc",
+                "ounts,forevery"
+            ],
+            [
+                "combinat",
+                "ionoftrueclassandpredictedclass,howmanyexamplesfallin",
+                "tothatcombina-"
+            ],
+            [
+                "tion. Its",
+                "diagonalholdscorrectpredictions;everyoff-diagonalcellisa",
+                "specifickindof"
+            ],
+            [
+                "mistake.",
                 "",
-                "score 5"
+                ""
+            ],
+            [
+                "True/false",
+                "positives and negatives. In a binary problem, a true positive",
+                "is a positive case"
+            ],
+            [
+                "correctly fl",
+                "agged; a false positive (or false alarm) is a negative case wrong",
+                "ly flagged; a false"
+            ],
+            [
+                "negative(or",
+                "miss)isapositivecasenotflagged;andatruenegativeisanega",
+                "tivecasecorrectly"
+            ],
+            [
+                "leftalone.",
+                "",
+                ""
+            ],
+            [
+                "",
+                "Table5.3.1.Thebinaryconfusionmatrix.",
+                ""
+            ],
+            [
+                "",
+                "Predicted",
+                ""
+            ],
+            [
+                "",
+                "Positive Negative",
+                ""
+            ],
+            [
+                "",
+                "lau Positive Truepositive(TP) Falsenegative(FN)",
+                ""
+            ],
+            [
+                "",
+                "tc Negative Falsepositive(FP) Truenegative(TN)",
+                ""
+            ],
+            [
+                "",
+                "A",
+                ""
+            ],
+            [
+                "Accuracy.",
+                "Accuracyisthefractionofallpredictionsthatarecorrect. Itise",
+                "asytounderstand"
+            ],
+            [
+                "butmislead",
+                "ingwhenoneclassismuchmorecommonthantheother.",
+                ""
             ]
         ],
-        "row_count": 6,
-        "column_count": 4,
-        "quality_score": 80.21,
+        "row_count": 33,
+        "column_count": 3,
+        "quality_score": 72.65,
         "metadata": {
             "source": "Machine_Learning_Essentials.pdf",
-            "method": "stream",
-            "row_tolerance": 5,
-            "camelot_accuracy": 95.84,
-            "camelot_whitespace": 50.0
+            "method": "pdfplumber",
+            "configuration": {
+                "vertical_strategy": "text",
+                "horizontal_strategy": "text"
+            },
+            "parser_accuracy": null,
+            "parser_whitespace": null
         }
     },
     {
         "label": "Table 5.3.2",
-        "caption": "Table5.3.2.Classificationmeasuresderivedfromtheconfusionmatrix.",
+        "caption": "Table 5.3.2. Classification measures derived from the confusion matrix.",
         "page": 26,
         "status": "extracted",
         "headers": [
-            "problems.",
-            "",
+            "22 CHAPTER5 MODELEVALUATIONANDSELECTION",
             ""
         ],
         "rows": [
             [
-                "Ta",
-                "ble 5.3.2. Classification measures derived",
-                "from the confusion matrix."
+                "Definition5.3.2(Precision). Precisionisthefractiono",
+                "fcasesflaggedaspositivethatre"
             ],
             [
-                "Measure",
-                "Calculation",
-                "Question answered"
+                "arepositive. Itanswers: “Whenthemodelraisesan",
+                "alarm,howoftenisitright?”"
             ],
             [
-                "Accuracy",
-                "(TP + TN) / all",
-                "What fraction is correct?"
+                "Definition5.3.3(Recall). Recall(orsensitivity)isthe",
+                "fractionoftrulypositivecases"
             ],
             [
-                "Precision",
-                "TP / (TP + FP)",
-                "How reliable are the alarms?"
+                "themodelmanagestoflag. Itanswers: “Ofallthec",
+                "asesweneededtofind,howm"
             ],
             [
-                "Recall",
-                "TP / (TP + FN)",
-                "How many positives were found?"
+                "didwefind?”",
+                ""
             ],
             [
-                "Specificity",
-                "TN / (TN + FP)",
-                "How many negatives were cleared?"
+                "Specificity. Specificityisthefractionoftrulynegative",
+                "casesthatthemodelcorrectlyl"
             ],
             [
-                "F1 score",
-                "harmonic mean of precision and recall",
-                "Balance of the two"
+                "unflagged.",
+                ""
+            ],
+            [
+                "F1score. TheF1scorecombinesprecisionandrecalli",
+                "ntoonenumberusingtheirharm"
+            ],
+            [
+                "mean. Itishighonlywhenbotharehigh,makingita",
+                "goodsinglesummaryforimbala"
+            ],
+            [
+                "problems.",
+                ""
+            ],
+            [
+                "Table5.3.2.Classificationmeasuresderivedf",
+                "romtheconfusionmatrix."
+            ],
+            [
+                "Measure Calculation",
+                "Questionanswered"
+            ],
+            [
+                "Accuracy (TP+TN)/all",
+                "Whatfractioniscorrect?"
+            ],
+            [
+                "Precision TP/(TP+FP)",
+                "Howreliablearethealarms?"
+            ],
+            [
+                "Recall TP/(TP+FN)",
+                "Howmanypositiveswerefound?"
+            ],
+            [
+                "Specificity TN/(TN+FP)",
+                "Howmanynegativeswerecleared?"
+            ],
+            [
+                "F1score harmonicmeanofprecisionandrecall",
+                "Balanceofthetwo"
+            ],
+            [
+                "WorkedExample:Whyaccuracycanmislead",
+                ""
+            ],
+            [
+                "Afrauddetectoristestedon10000transactions,100",
+                "ofwhicharefraudulent. Itflags"
+            ],
+            [
+                "transactions,80ofthemtrulyfraudulent. Accuracyi",
+                "s99.4%,precisionis67%(80of"
+            ],
+            [
+                "alarmsarereal),recallis80%(80of100fraudscaug",
+                "ht),andF1isabout73%. Ausel"
+            ],
+            [
+                "modelthatneverflagsanythingwouldstillscore9",
+                "9.0%accuracy—but0%recall."
+            ],
+            [
+                "imbalanceddata,alwaysreportprecisionandrecall.",
+                ""
+            ],
+            [
+                "Definition5.3.4(ROCcurve). Thereceiveroperatingc",
+                "haracteristic(ROC)curveshows"
+            ],
+            [
+                "aclassifier’srateoftruepositivesandrateoffalseal",
+                "armschangetogetherasitsdecis"
+            ],
+            [
+                "thresholdismovedfromstricttolenient(Figure5.3",
+                ".1). Acurvethatbowstowards"
+            ],
+            [
+                "top-leftcornerindicatesastrongclassifier.",
+                ""
+            ],
+            [
+                "AUC. TheareaundertheROCcurve(AUC)summarises",
+                "thecurveinonenumberbetwe"
+            ],
+            [
+                "and1. Itequalstheprobabilitythatthemodelgivesara",
+                "ndomlychosenpositivecaseah"
+            ],
+            [
+                "scorethanarandomlychosennegativecase: 0.5isran",
+                "domguessing,1.0isperfectrank"
+            ],
+            [
+                "5.4 Choosing Hyperparameters",
+                ""
+            ],
+            [
+                "Gridsearch. Gridsearchtrieseverycombinationofhyp",
+                "erparametervaluesfromaprede"
+            ],
+            [
+                "listandkeepstheonewiththebestvalidationscore. It",
+                "issimplebutbecomesveryexpe"
+            ],
+            [
+                "asthenumberofhyperparametersgrows.",
+                ""
+            ],
+            [
+                "Random search. Random search tries randomly chos",
+                "en combinations of hyperpara"
+            ],
+            [
+                "values. For the same budget it usually finds better s",
+                "ettings than a grid, because in"
             ]
         ],
-        "row_count": 7,
-        "column_count": 3,
-        "quality_score": 94.27,
+        "row_count": 36,
+        "column_count": 2,
+        "quality_score": 83.63,
         "metadata": {
             "source": "Machine_Learning_Essentials.pdf",
-            "method": "stream",
-            "row_tolerance": 5,
-            "camelot_accuracy": 97.91,
-            "camelot_whitespace": 8.33
+            "method": "pdfplumber",
+            "configuration": {
+                "vertical_strategy": "text",
+                "horizontal_strategy": "text"
+            },
+            "parser_accuracy": null,
+            "parser_whitespace": null
         }
     },
     {
         "label": "Table 5.5.1",
-        "caption": "Table5.5.1.Readingtrainingandvalidationerrors.",
+        "caption": "Table 5.5.1. Reading training and validation errors.",
         "page": 28,
         "status": "extracted",
         "headers": [
             "",
-            "Table 5.5.1. R",
-            "eading training and va",
-            "lidation errors."
+            "",
+            "Table 5.5.1. Reading training and validation errors.",
+            ""
         ],
         "rows": [
             [
                 "Training error",
-                "Validationerror",
+                "Validation error",
                 "Diagnosis",
                 "Remedies"
             ],
             [
                 "High",
                 "High",
-                "Underfitting(high bias)",
-                "richerfeatures,moreflexiblemodel, less regularisation, longer"
+                "Underfitting (high bias)",
+                "richer features, more flexible model, less regularisation, longer"
             ],
             [
                 "Low",
                 "High",
                 "Overfitting (high",
-                "trainingmore data, regularisation, simpler"
+                "training more data, regularisation, simpler"
             ],
             [
                 "",
                 "",
                 "variance)",
-                "model, early stopping, augmenta-tion"
+                "model, early stopping, augmentation"
             ],
             [
                 "Low",
@@ -491,135 +926,365 @@
         ],
         "row_count": 5,
         "column_count": 4,
-        "quality_score": 96.36,
+        "quality_score": 78.26,
         "metadata": {
             "source": "Machine_Learning_Essentials.pdf",
-            "method": "stream",
-            "row_tolerance": 15,
-            "camelot_accuracy": 97.94,
-            "camelot_whitespace": 12.5
+            "method": "camelot_stream",
+            "configuration": {
+                "row_tol": 15,
+                "column_tol": 10
+            },
+            "parser_accuracy": 97.94389089315014,
+            "parser_whitespace": 20.833333333333336
         }
     },
     {
         "label": "Table 6.1.1",
-        "caption": "Table6.1.1.Commondistancemeasuresandwheretheyareused.",
+        "caption": "Table 6.1.1. Common distance measures and where they are used.",
         "page": 30,
         "status": "extracted",
         "headers": [
-            "two vectors, ignoring",
-            "their lengths, and is widely used for",
-            "text and embeddings."
+            "two vectors, ignoring their lengths, and is widely used for text and embeddings.",
+            "",
+            ""
         ],
         "rows": [
             [
-                "Table",
-                "6.1.1. Common distance measures and w",
-                "here they are used."
+                "",
+                "Table 6.1.1. Common distance measures and where they are used.",
+                ""
             ],
             [
-                "Distance",
-                "Idea",
-                "Typical use"
+                "Distance Euclidean",
+                "Idea straight-line distance",
+                "Typical use continuous measurements"
             ],
             [
-                "EuclideanManhattan",
-                "straight-line distancesum of differences along each axis",
-                "continuous measurementsgrid-like data, robustness"
+                "Manhattan",
+                "sum of differences along each axis",
+                "grid-like data, robustness to outliers"
             ],
             [
                 "Cosine",
                 "difference in direction only",
-                "to outliersdocuments, word and im-"
+                "documents, word and image embeddings"
             ],
             [
                 "Hamming",
                 "number of positions that differ",
-                "age embeddingsbinary codes, categorical"
-            ],
-            [
-                "",
-                "",
-                "data"
+                "binary codes, categorical data"
             ]
         ],
-        "row_count": 6,
+        "row_count": 5,
         "column_count": 3,
-        "quality_score": 92.65,
+        "quality_score": 77.46,
         "metadata": {
             "source": "Machine_Learning_Essentials.pdf",
-            "method": "stream",
-            "row_tolerance": 15,
-            "camelot_accuracy": 94.4,
-            "camelot_whitespace": 9.52
+            "method": "camelot_stream",
+            "configuration": {
+                "row_tol": 20,
+                "column_tol": 15
+            },
+            "parser_accuracy": 94.51891163169122,
+            "parser_whitespace": 22.22222222222222
         }
     },
     {
         "label": "Table 6.2.1",
-        "caption": "Table6.2.1.k-nearestneighboursversusNaïveBayes.",
+        "caption": "Table 6.2.1. k-nearest neighbours versus Naïve Bayes.",
         "page": 31,
         "status": "extracted",
         "headers": [
-            "Tab",
-            "le 6.2.1. k-nearest neighbours vers",
-            "us Naïve Bayes."
+            "alm",
+            "o",
+            "stneverexactlytrue,b",
+            "utitallowsthemodeltobelea",
+            "rnedfromsimpleper-featurecounts"
         ],
         "rows": [
             [
+                "and",
+                "",
+                "averages.",
+                "",
+                ""
+            ],
+            [
+                "Pri",
+                "o",
+                "randposteriorprobab",
+                "ility. Thepriorprobabilityofac",
+                "lassishowcommonitisbeforeany"
+            ],
+            [
+                "feat",
+                "u",
+                "resareexamined—for",
+                "example,theproportionofall",
+                "e-mailsthatarespam. Theposterior"
+            ],
+            [
+                "pro",
+                "ba",
+                "bilityistheupdatedp",
+                "robabilityoftheclassafterthe",
+                "featuresofaspecificexamplehave"
+            ],
+            [
+                "bee",
+                "n",
+                "takenintoaccount.",
+                "",
+                ""
+            ],
+            [
+                "Ga",
+                "u",
+                "ssian,Bernoulliandm",
+                "ultinomialNaïveBayes. The",
+                "sevariantsdifferinhowtheymodel"
+            ],
+            [
+                "eac",
+                "h",
+                "featurewithinaclass.",
+                "GaussianNaïveBayesassum",
+                "escontinuousfeaturesfollowabell"
+            ],
+            [
+                "cur",
+                "v",
+                "e;BernoulliNaïveBay",
+                "esmodelswhethereachfeatu",
+                "reispresentorabsent;multinomial"
+            ],
+            [
+                "Naï",
+                "v",
+                "eBayesmodelshowm",
+                "anytimeseachfeatureoccurs,",
+                "aswithwordcountsinadocument."
+            ],
+            [
+                "",
+                "D",
+                "efinition6.2.2(Laplace",
+                "smoothing). Laplace(add-one)",
+                "smoothingaddsasmallimaginary"
+            ],
+            [
+                "c",
+                "o",
+                "unttoeveryfeaturev",
+                "alueineveryclassbeforeprob",
+                "abilitiesarecalculated. Itprevents"
+            ],
+            [
+                "a",
+                "",
+                "valueneverseenwith",
+                "aclassintrainingfromrecei",
+                "vingaprobabilityofexactlyzero,"
+            ],
+            [
+                "",
+                "w",
+                "hichwouldotherwise",
+                "vetothatclassoutright.",
+                ""
+            ],
+            [
+                "W",
+                "o",
+                "rkedExample:Filtering",
+                "amessage",
+                ""
+            ],
+            [
+                "I",
+                "n",
+                "atrainingset,40%of",
+                "messagesarespam. Thewor",
+                "d“offer”appearsinmostspam"
+            ],
+            [
+                "b",
+                "u",
+                "tfewgenuinemessag",
+                "es;theword“meeting”appear",
+                "sinmanygenuinemessagesand"
+            ],
+            [
+                "a",
+                "l",
+                "mostnospam. Anew",
+                "messagecontains“offer”butn",
+                "ot“meeting”. Bothcluespointthe"
+            ],
+            [
+                "s",
+                "a",
+                "meway,somultiplyin",
+                "gthepriorbytheper-wordev",
+                "idenceforeachclassleavesspam"
+            ],
+            [
+                "r",
+                "o",
+                "ughlyfourtimesmore",
+                "probablethangenuinemail.",
+                "Themessageisclassifiedasspam"
+            ],
+            [
+                "w",
+                "i",
+                "thaposteriorprobabil",
+                "ityofabout80%.",
+                ""
+            ],
+            [
+                "Pro",
+                "b",
+                "ability calibration.",
+                "Probability calibration is the ag",
+                "reement between a model’s stated"
+            ],
+            [
+                "pro",
+                "b",
+                "abilitiesandactualout",
+                "comefrequencies. NaïveBaye",
+                "susuallyranksexampleswellbutis"
+            ],
+            [
+                "poo",
+                "r",
+                "lycalibrated: because",
+                "ittreatscorrelatedcluesasin",
+                "dependentevidence,ittendstobe"
+            ],
+            [
+                "ove",
+                "r",
+                "confident.",
+                "",
+                ""
+            ],
+            [
+                "",
+                "",
+                "Table",
+                "6.2.1.k-nearestneighboursversu",
+                "sNaïveBayes."
+            ],
+            [
+                "",
+                "",
                 "",
                 "k-NN",
-                "Naïve Bayes"
+                "NaïveBayes"
             ],
             [
-                "Training effort",
-                "none (stores data)",
-                "one pass of counting"
+                "",
+                "",
+                "Trainingeffort",
+                "none(storesdata)",
+                "onepassofcounting"
             ],
             [
-                "Prediction effort",
-                "high (compares with all data)",
-                "very low"
+                "",
+                "",
+                "Predictioneffort",
+                "high(compareswithalldata)",
+                "verylow"
             ],
             [
-                "Main assumption",
-                "similar inputs, similar outputs",
-                "features independent within class"
+                "",
+                "",
+                "Mainassumption",
+                "similarinputs,similaroutputs",
+                "featuresindependentwithinclass"
             ],
             [
-                "Needs feature scaling",
+                "",
+                "",
+                "Needsfeaturescaling",
                 "yes",
                 "no"
             ],
             [
-                "Many features",
+                "",
+                "",
+                "Manyfeatures",
                 "struggles",
-                "handles well"
+                "handleswell"
             ],
             [
-                "Typical strength",
-                "flexible boundaries",
-                "text classification"
+                "",
+                "",
+                "Typicalstrength",
+                "flexibleboundaries",
+                "textclassification"
+            ],
+            [
+                "",
+                "C",
+                "hapterSummary",
+                "",
+                ""
+            ],
+            [
+                "",
+                "•",
+                "k-NN predicts from",
+                "the labels of the most simila",
+                "r training examples; k controls"
+            ],
+            [
+                "",
+                "",
+                "smoothness.",
+                "",
+                ""
+            ],
+            [
+                "",
+                "•",
+                "Distance-basedmeth",
+                "odsrequirescalingandsufferf",
+                "romthecurseofdimensionality."
+            ],
+            [
+                "",
+                "•",
+                "NaïveBayescombine",
+                "sclasspriorswithper-featuree",
+                "videnceunderanindependence"
             ]
         ],
-        "row_count": 7,
-        "column_count": 3,
-        "quality_score": 98.51,
+        "row_count": 37,
+        "column_count": 5,
+        "quality_score": 88.07,
         "metadata": {
             "source": "Machine_Learning_Essentials.pdf",
-            "method": "stream",
-            "row_tolerance": 5,
-            "camelot_accuracy": 98.2,
-            "camelot_whitespace": 4.17
+            "method": "pdfplumber",
+            "configuration": {
+                "vertical_strategy": "text",
+                "horizontal_strategy": "text"
+            },
+            "parser_accuracy": null,
+            "parser_whitespace": null
         }
     },
     {
         "label": "Table 7.2.1",
-        "caption": "Table7.2.1.Baggingversusboosting.",
+        "caption": "Table 7.2.1. Bagging versus boosting.",
         "page": 35,
         "status": "extracted",
         "headers": [
             "",
-            "Table 7.2.1. Bagging versus boo",
-            "sting."
+            "Table 7.2.1. Bagging versus boosting.",
+            ""
         ],
         "rows": [
             [
@@ -655,18 +1320,21 @@
         ],
         "row_count": 6,
         "column_count": 3,
-        "quality_score": 97.39,
+        "quality_score": 79.83,
         "metadata": {
             "source": "Machine_Learning_Essentials.pdf",
-            "method": "stream",
-            "row_tolerance": 5,
-            "camelot_accuracy": 99.1,
-            "camelot_whitespace": 9.52
+            "method": "camelot_stream",
+            "configuration": {
+                "row_tol": 5,
+                "column_tol": 0
+            },
+            "parser_accuracy": 99.10218786578594,
+            "parser_whitespace": 14.285714285714285
         }
     },
     {
         "label": "Table 7.3.1",
-        "caption": "Table7.3.1.Commonkernels.",
+        "caption": "Table 7.3.1. Common kernels.",
         "page": 36,
         "status": "extracted",
         "headers": [
@@ -685,17 +1353,17 @@
             [
                 "Linear",
                 "",
-                "straight boundaries in the originalspace",
+                "straight boundaries in the original space",
                 "C only"
             ],
             [
                 "Polynomial",
                 "",
-                "boundaries built from feature inter-actions",
+                "boundaries built from feature interactions",
                 "degree, C"
             ],
             [
-                "Radialbasistion",
+                "Radial basis tion",
                 "func-",
                 "smooth, flexible, local boundaries",
                 "width (gamma), C"
@@ -703,30 +1371,33 @@
         ],
         "row_count": 4,
         "column_count": 4,
-        "quality_score": 81.23,
+        "quality_score": 75.2,
         "metadata": {
             "source": "Machine_Learning_Essentials.pdf",
-            "method": "stream",
-            "row_tolerance": 15,
-            "camelot_accuracy": 99.92,
-            "camelot_whitespace": 30.0
+            "method": "camelot_stream",
+            "configuration": {
+                "row_tol": 15,
+                "column_tol": 10
+            },
+            "parser_accuracy": 99.91914547651989,
+            "parser_whitespace": 30.0
         }
     },
     {
         "label": "Table 8.2.1",
-        "caption": "Table8.2.1.Activationfunctionsataglance.",
+        "caption": "Table 8.2.1. Activation functions at a glance.",
         "page": 40,
         "status": "extracted",
         "headers": [
-            "CHAPTER 8 NEUR",
-            "AL NETWORKS",
+            "CHAPTER 8 NEURAL NETWORKS",
+            "",
             ""
         ],
         "rows": [
             [
                 "",
-                "Table 8.2.1. Act",
-                "ivation functions at a glance."
+                "Table 8.2.1. Activation functions at a glance.",
+                ""
             ],
             [
                 "Name",
@@ -734,177 +1405,167 @@
                 "Typical role and notes"
             ],
             [
-                "Sigmoidtanh",
-                "0 to 1−1 to 1",
-                "output for binary classification; saturatescentred on zero; saturates; common in recurrent"
+                "Sigmoid",
+                "0 to 1",
+                "output for binary classification; saturates"
+            ],
+            [
+                "tanh",
+                "−1 to 1",
+                "centred on zero; saturates; common in recurrent"
+            ],
+            [
+                "",
+                "",
+                "nets"
             ],
             [
                 "ReLU",
                 "0 upwards",
-                "netsdefault for hidden layers; fast and simple"
+                "default for hidden layers; fast and simple"
             ],
             [
-                "Leaky ReLUSoftmax",
-                "all values0 to 1, sums to 1",
-                "small slope for negatives avoids “dead” unitsoutput layer for multiclass classification"
+                "Leaky ReLU",
+                "all values",
+                "small slope for negatives avoids “dead” units"
+            ],
+            [
+                "Softmax",
+                "0 to 1, sums to 1",
+                "output layer for multiclass classification"
             ]
         ],
-        "row_count": 5,
+        "row_count": 8,
         "column_count": 3,
-        "quality_score": 95.94,
+        "quality_score": 77.51,
         "metadata": {
             "source": "Machine_Learning_Essentials.pdf",
-            "method": "stream",
-            "row_tolerance": 15,
-            "camelot_accuracy": 94.86,
-            "camelot_whitespace": 11.11
+            "method": "camelot_stream",
+            "configuration": {
+                "row_tol": 5,
+                "column_tol": 0
+            },
+            "parser_accuracy": 94.85857210444027,
+            "parser_whitespace": 22.22222222222222
         }
     },
     {
         "label": "Table 9.3.1",
-        "caption": "Table9.3.1.Summaryoftheunsupervisedmethodsinthischapter.",
+        "caption": "Table 9.3.1. Summary of the unsupervised methods in this chapter.",
         "page": 46,
         "status": "extracted",
         "headers": [
-            "with large reconstruct",
-            "ion error.",
-            "",
+            "with large reconstruction error.",
             ""
         ],
         "rows": [
             [
-                "Table",
-                "9.3.1. Summary of the unsup",
-                "ervised methods in t",
-                "his chapter."
+                "Table 9.3.1. Summary of the unsupervised methods in this chapter.",
+                ""
             ],
             [
-                "Method",
-                "Output",
-                "How it is fitted",
-                "Main choice"
+                "Method Output How it is fitted k-means one cluster per examassign–update",
+                "Main choice number of clusters"
             ],
             [
-                "k-means",
-                "one cluster per exam-ple",
-                "assign–updaterounds",
-                "number of clusters"
+                "ple rounds Gaussian mixture membership probabiliexpectation–",
+                "number and shape"
             ],
             [
-                "Gaussian mixtur",
-                "emembership probabili-ties",
-                "expectation–maximisation",
-                "number and shapeof components"
+                "ties maximisation DBSCAN clusters of any shape, density search",
+                "of components neighbourhood"
             ],
             [
-                "DBSCAN",
-                "clusters of any shape,plus noise",
-                "density search",
-                "neighbourhoodsize"
+                "plus noise PCA compact coordinates eigen-",
+                "size number of compo-"
             ],
             [
-                "PCA",
-                "compact coordinates",
-                "eigen-decomposition",
-                "number of compo-nents"
+                "decomposition Autoencoder learned compact code back-propagation",
+                "nents size of the bottle-"
             ],
             [
-                "Autoencoder",
-                "learned compact code",
-                "back-propagation",
-                "size ofthe bottle-neck"
+                "",
+                "neck"
             ]
         ],
         "row_count": 7,
-        "column_count": 4,
-        "quality_score": 97.81,
+        "column_count": 2,
+        "quality_score": 78.94,
         "metadata": {
             "source": "Machine_Learning_Essentials.pdf",
-            "method": "stream",
-            "row_tolerance": 15,
-            "camelot_accuracy": 97.5,
-            "camelot_whitespace": 6.25
+            "method": "camelot_stream",
+            "configuration": {
+                "row_tol": 20,
+                "column_tol": 15
+            },
+            "parser_accuracy": 99.46578730459461,
+            "parser_whitespace": 18.75
         }
     },
     {
         "label": "Table A.1.1",
-        "caption": "TableA.1.1.Apracticalguidetothealgorithmsinthisbook.",
+        "caption": "Table A.1.1. A practical guide to the algorithms in this book.",
         "page": 47,
         "status": "extracted",
         "headers": [
-            "Table",
-            "A.1.1. A prac",
-            "tical guide to",
-            "the algorithms",
-            "in this book."
+            "",
+            "Table A.1.1. A practical guide to the algorithms in this book.",
+            ""
         ],
         "rows": [
             [
-                "Algorithm",
-                "Interpret-ability",
-                "Needsscaling",
-                "Scalestobig data",
-                "Best suited for"
+                "Algorithm Interpretability",
+                "Needs scaling",
+                "Scales to Best suited for big data"
             ],
             [
-                "Linear / logistic re-gression",
-                "high",
+                "Linear / logistic rehigh gression",
                 "yes",
+                "yes baselines, explanation, many sparse features"
+            ],
+            [
+                "k-nearest neighmedium bours",
                 "yes",
-                "baselines,explanation,many sparse features"
+                "slow small, low-dimensional data"
             ],
             [
-                "k-nearestneigh-bours",
-                "medium",
-                "yes",
-                "slow",
-                "small,low-dimensionaldata"
+                "Naïve Bayes medium Decision tree high",
+                "no no",
+                "yes text classification readable rules, mixed feayes"
             ],
             [
-                "Naïve BayesDecision tree",
-                "mediumhigh",
-                "nono",
-                "yesyes",
-                "text classificationreadable rules, mixed fea-"
-            ],
-            [
-                "Random forest",
-                "medium",
+                "Random forest medium",
                 "no",
-                "yes",
-                "ture typesrobust default for tables"
+                "ture types yes robust default for tables"
             ],
             [
-                "Gradient boostingKernel SVM",
-                "lowlow",
-                "noyes",
-                "yesslow",
-                "highest accuracy on tablesmedium-sized,high-"
+                "Gradient boosting low Kernel SVM low",
+                "no yes",
+                "yes highest accuracy on tables slow medium-sized, high-"
             ],
             [
-                "Neural network",
-                "low",
+                "Neural network low",
                 "yes",
-                "yes",
-                "dimensional dataimages, audio,text, very"
+                "dimensional data yes images, audio, text, very"
             ],
             [
-                "",
-                "",
                 "",
                 "",
                 "large data"
             ]
         ],
         "row_count": 8,
-        "column_count": 5,
-        "quality_score": 94.69,
+        "column_count": 3,
+        "quality_score": 85.33,
         "metadata": {
             "source": "Machine_Learning_Essentials.pdf",
-            "method": "stream",
-            "row_tolerance": 15,
-            "camelot_accuracy": 98.76,
-            "camelot_whitespace": 8.89
+            "method": "camelot_stream",
+            "configuration": {
+                "row_tol": 20,
+                "column_tol": 15
+            },
+            "parser_accuracy": 98.73602227029745,
+            "parser_whitespace": 14.814814814814813
         }
     }
 ]

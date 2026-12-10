@@ -1,339 +1,583 @@
-
 import json
 import re
-import warnings
+import statistics
+
 from pathlib import Path
 
 import camelot
 import pdfplumber
+import pymupdf
 
 
 class TableExtractor:
 
     CAPTION_PATTERN = re.compile(
-        r"\bTable\s*((?:[A-Z]\.)?\d+(?:\.\d+)+)"
+        r"\bTable\s+((?:[A-Z]\.)?\d+(?:\.\d+)+)"
         r"\s*\.?\s*(.*)",
         re.IGNORECASE
     )
 
-    ROW_TOLERANCES = [5, 10, 15]
+    def __init__(
+        self,
+        pdf_path,
+        output_dir="extracted"
+    ):
 
-    def __init__(self, pdf_path):
         self.pdf_path = Path(pdf_path)
+        self.output_dir = Path(output_dir)
 
         if not self.pdf_path.exists():
             raise FileNotFoundError(
                 f"PDF not found: {self.pdf_path}"
             )
 
-    # --------------------------------------------------
-    # 1. Clean cell content
-    # --------------------------------------------------
+        self.output_dir.mkdir(
+            parents=True,
+            exist_ok=True
+        )
 
-    @staticmethod
-    def clean(value):
-        return re.sub(
-            r"\s+",
-            " ",
-            str(value or "")
-        ).strip()
-
-    # --------------------------------------------------
-    # 2. Find table captions
-    # --------------------------------------------------
+    # --------------------------------------------
+    # 1. Find table captions
+    # --------------------------------------------
 
     def find_captions(self):
-        captions = {}
 
-        with pdfplumber.open(self.pdf_path) as pdf:
+        document = pymupdf.open(self.pdf_path)
+        captions = []
 
-            for page_number, page in enumerate(pdf.pages, 1):
+        try:
+            for page_index, page in enumerate(document):
 
-                text = page.extract_text() or ""
+                blocks = page.get_text("dict")["blocks"]
 
-                for match in self.CAPTION_PATTERN.finditer(text):
+                for block in blocks:
 
-                    label = f"Table {match.group(1)}"
+                    if "lines" not in block:
+                        continue
 
-                    captions[label] = {
-                        "label": label,
-                        "caption": match.group(0).strip(),
-                        "page": page_number
-                    }
+                    for line in block["lines"]:
 
-        return list(captions.values())
+                        text = "".join(
+                            span["text"]
+                            for span in line["spans"]
+                        ).strip()
 
-    # --------------------------------------------------
-    # 3. Extract candidate tables
-    # --------------------------------------------------
+                        match = self.CAPTION_PATTERN.match(text)
 
-    def extract_candidates(self, page_number):
+                        if not match:
+                            continue
+
+                        captions.append({
+                            "label": f"Table {match.group(1)}",
+                            "caption": text,
+                            "page": page_index + 1,
+                            "bbox": line["bbox"]
+                        })
+
+        finally:
+            document.close()
+
+        return captions
+
+    # --------------------------------------------
+    # 2. Normalize cell text
+    # --------------------------------------------
+
+    @staticmethod
+    def normalize_text(value):
+
+        if value is None:
+            return ""
+
+        text = str(value)
+
+        text = text.replace("\n", " ")
+        text = text.replace("\r", " ")
+        text = re.sub(r"\s+", " ", text)
+
+        # Join words split by line-break hyphenation.
+        # Example: "neigh-\nbours" -> "neighbours"
+        text = re.sub(
+            r"(?<=[A-Za-z])-\s+(?=[a-z])",
+            "",
+            text
+        )
+
+        return text.strip()
+
+    # --------------------------------------------
+    # 3. Clean extracted matrix
+    # --------------------------------------------
+
+    def normalize_matrix(self, matrix):
+
+        if matrix is None:
+            return []
+
+        cleaned = []
+
+        for row in matrix:
+
+            if row is None:
+                continue
+
+            cells = [
+                self.normalize_text(cell)
+                for cell in row
+            ]
+
+            if not any(cells):
+                continue
+
+            cleaned.append(cells)
+
+        if not cleaned:
+            return []
+
+        # Remove columns that are empty in every row.
+        max_columns = max(
+            len(row) for row in cleaned
+        )
+
+        cleaned = [
+            row + [""] * (max_columns - len(row))
+            for row in cleaned
+        ]
+
+        keep_columns = [
+            index
+            for index in range(max_columns)
+            if any(row[index] for row in cleaned)
+        ]
+
+        cleaned = [
+            [row[index] for index in keep_columns]
+            for row in cleaned
+        ]
+
+        # Remove completely empty rows.
+        cleaned = [
+            row for row in cleaned
+            if any(row)
+        ]
+
+        return cleaned
+
+    # --------------------------------------------
+    # 4. Extract candidates using Camelot
+    # --------------------------------------------
+
+    def extract_camelot_candidates(self, page_number):
+
         candidates = []
 
-        with warnings.catch_warnings():
-            warnings.simplefilter("ignore")
+        # Stream configurations for tables without
+        # strong cell borders.
+        stream_configs = [
+            {"row_tol": 5, "column_tol": 0},
+            {"row_tol": 10, "column_tol": 5},
+            {"row_tol": 15, "column_tol": 10},
+            {"row_tol": 20, "column_tol": 15}
+        ]
 
-            for flavor in ("stream", "lattice"):
+        for config in stream_configs:
 
-                for row_tolerance in self.ROW_TOLERANCES:
+            try:
+                tables = camelot.read_pdf(
+                    str(self.pdf_path),
+                    pages=str(page_number),
+                    flavor="stream",
+                    row_tol=config["row_tol"],
+                    column_tol=config["column_tol"],
+                    edge_tol=100
+                )
+
+                for table in tables:
+
+                    matrix = self.normalize_matrix(
+                        table.df.values.tolist()
+                    )
+
+                    if matrix:
+                        candidates.append({
+                            "matrix": matrix,
+                            "method": "camelot_stream",
+                            "configuration": config,
+                            "parser_accuracy": float(
+                                getattr(
+                                    table,
+                                    "accuracy",
+                                    0
+                                )
+                            ),
+                            "parser_whitespace": float(
+                                getattr(
+                                    table,
+                                    "whitespace",
+                                    100
+                                )
+                            )
+                        })
+
+            except Exception:
+                continue
+
+        # Lattice configurations for tables
+        # containing visible grid lines.
+        for line_scale in [15, 30, 50]:
+
+            try:
+                tables = camelot.read_pdf(
+                    str(self.pdf_path),
+                    pages=str(page_number),
+                    flavor="lattice",
+                    line_scale=line_scale
+                )
+
+                for table in tables:
+
+                    matrix = self.normalize_matrix(
+                        table.df.values.tolist()
+                    )
+
+                    if matrix:
+                        candidates.append({
+                            "matrix": matrix,
+                            "method": "camelot_lattice",
+                            "configuration": {
+                                "line_scale": line_scale
+                            },
+                            "parser_accuracy": float(
+                                getattr(
+                                    table,
+                                    "accuracy",
+                                    0
+                                )
+                            ),
+                            "parser_whitespace": float(
+                                getattr(
+                                    table,
+                                    "whitespace",
+                                    100
+                                )
+                            )
+                        })
+
+            except Exception:
+                continue
+
+        return candidates
+
+    # --------------------------------------------
+    # 5. Extract candidates using pdfplumber
+    # --------------------------------------------
+
+    def extract_pdfplumber_candidates(self, page_number):
+
+        candidates = []
+
+        strategies = [
+            {
+                "vertical_strategy": "lines",
+                "horizontal_strategy": "lines"
+            },
+            {
+                "vertical_strategy": "text",
+                "horizontal_strategy": "text"
+            },
+            {
+                "vertical_strategy": "lines",
+                "horizontal_strategy": "text"
+            },
+            {
+                "vertical_strategy": "text",
+                "horizontal_strategy": "lines"
+            }
+        ]
+
+        try:
+            with pdfplumber.open(self.pdf_path) as pdf:
+
+                page = pdf.pages[page_number - 1]
+
+                for strategy in strategies:
 
                     try:
-                        tables = camelot.read_pdf(
-                            str(self.pdf_path),
-                            pages=str(page_number),
-                            flavor=flavor,
-                            row_tol=row_tolerance,
-                            column_tol=10,
-                            split_text=True,
-                            strip_text="\n"
+                        extracted_tables = page.extract_tables(
+                            table_settings={
+                                **strategy,
+                                "snap_tolerance": 3,
+                                "join_tolerance": 3,
+                                "intersection_tolerance": 5,
+                                "text_tolerance": 3
+                            }
                         )
 
-                        for table in tables:
+                        for matrix in extracted_tables:
 
-                            rows = [
-                                [
-                                    self.clean(cell)
-                                    for cell in row
-                                ]
-                                for row in table.df.values.tolist()
-                            ]
-
-                            rows = [
-                                row for row in rows
-                                if any(row)
-                            ]
-
-                            if len(rows) < 2:
-                                continue
-
-                            candidate = {
-                                "rows": rows,
-                                "flavor": flavor,
-                                "row_tolerance": row_tolerance,
-                                "accuracy": float(
-                                    table.parsing_report.get(
-                                        "accuracy", 0
-                                    )
-                                ),
-                                "whitespace": float(
-                                    table.parsing_report.get(
-                                        "whitespace", 100
-                                    )
-                                )
-                            }
-
-                            candidate["score"] = (
-                                self.score_candidate(candidate)
+                            matrix = self.normalize_matrix(
+                                matrix
                             )
 
-                            if candidate["score"] > 0:
-                                candidates.append(candidate)
+                            if matrix:
+                                candidates.append({
+                                    "matrix": matrix,
+                                    "method": "pdfplumber",
+                                    "configuration": strategy,
+                                    "parser_accuracy": None,
+                                    "parser_whitespace": None
+                                })
 
                     except Exception:
                         continue
 
+        except Exception:
+            pass
+
         return candidates
 
-    # --------------------------------------------------
-    # 4. Calculate structural quality score
-    # --------------------------------------------------
+    # --------------------------------------------
+    # 6. Validate and score candidates
+    # --------------------------------------------
 
-    @staticmethod
-    def score_candidate(candidate):
+    def score_candidate(self, candidate):
 
-        rows = candidate["rows"]
+        matrix = candidate["matrix"]
 
-        if len(rows) < 2:
-            return 0
+        if len(matrix) < 2:
+            return 0.0
 
-        column_count = max(
-            len(row) for row in rows
-        )
-
-        if column_count < 2 or column_count > 12:
-            return 0
-
-        normalized_rows = [
-            row + [""] * (column_count - len(row))
-            for row in rows
+        column_counts = [
+            len(row) for row in matrix
         ]
 
-        total_cells = len(normalized_rows) * column_count
+        expected_columns = max(
+            set(column_counts),
+            key=column_counts.count
+        )
 
-        filled_cells = sum(
-            bool(cell)
-            for row in normalized_rows
+        if expected_columns < 2:
+            return 0.0
+
+        consistency = (
+            sum(
+                count == expected_columns
+                for count in column_counts
+            )
+            / len(column_counts)
+        )
+
+        total_cells = sum(column_counts)
+
+        nonempty_cells = sum(
+            bool(cell.strip())
+            for row in matrix
             for cell in row
         )
 
-        if total_cells == 0:
-            return 0
-
-        # Percentage of non-empty cells
-        density = filled_cells / total_cells
-
-        if density < 0.25:
-            return 0
-
-        # Percentage of rows with at least two filled cells
-        row_consistency = sum(
-            sum(bool(cell) for cell in row) >= 2
-            for row in normalized_rows
-        ) / len(normalized_rows)
-
-        # Percentage of columns containing data in multiple rows
-        column_consistency = sum(
-            sum(bool(row[col]) for row in normalized_rows) >= 2
-            for col in range(column_count)
-        ) / column_count
-
-        # Camelot's parsing accuracy
-        parsing_accuracy = max(
-            0,
-            min(1, candidate["accuracy"] / 100)
+        nonempty_ratio = (
+            nonempty_cells / total_cells
+            if total_cells else 0
         )
 
-        score = (
-            0.25 * density
-            + 0.25 * row_consistency
-            + 0.25 * column_consistency
-            + 0.25 * parsing_accuracy
-        )
+        header = " ".join(matrix[0]).lower()
 
-        return round(score, 4)
-
-    # --------------------------------------------------
-    # 5. Normalize table rows
-    # --------------------------------------------------
-
-    @staticmethod
-    def normalize(rows):
-
-        if not rows:
-            return []
-
-        max_columns = max(
-            len(row) for row in rows
-        )
-
-        return [
-            row + [""] * (max_columns - len(row))
-            for row in rows
+        header_keywords = [
+            "algorithm",
+            "feature",
+            "method",
+            "model",
+            "name",
+            "value",
+            "category",
+            "description",
+            "parameter",
+            "result",
+            "type"
         ]
 
-    # --------------------------------------------------
-    # 6. Remove duplicate candidates
-    # --------------------------------------------------
+        header_score = min(
+            sum(
+                keyword in header
+                for keyword in header_keywords
+            ) / 3,
+            1.0
+        )
 
-    @staticmethod
-    def remove_duplicates(candidates):
+        row_count_score = min(
+            len(matrix) / 6,
+            1.0
+        )
 
-        unique = {}
+        # Prefer structurally consistent candidates.
+        score = (
+            consistency * 45
+            + nonempty_ratio * 25
+            + header_score * 20
+            + row_count_score * 10
+        )
+
+        # Use parser accuracy as a small additional signal.
+        parser_accuracy = candidate.get(
+            "parser_accuracy"
+        )
+
+        if parser_accuracy is not None:
+            score = (
+                score * 0.85
+                + min(parser_accuracy, 100) * 0.15
+            )
+
+        return round(score, 2)
+
+    # --------------------------------------------
+    # 7. Select best candidate
+    # --------------------------------------------
+
+    def extract_candidates(self, page_number):
+
+        candidates = []
+
+        candidates.extend(
+            self.extract_camelot_candidates(
+                page_number
+            )
+        )
+
+        candidates.extend(
+            self.extract_pdfplumber_candidates(
+                page_number
+            )
+        )
+
+        evaluated = []
 
         for candidate in candidates:
 
-            rows = candidate["rows"]
+            score = self.score_candidate(candidate)
 
-            signature = tuple(
-                tuple(row)
-                for row in rows
+            candidate["quality_score"] = score
+
+            evaluated.append(candidate)
+
+        evaluated.sort(
+            key=lambda item: item["quality_score"],
+            reverse=True
+        )
+
+        return evaluated
+
+    # --------------------------------------------
+    # 8. Convert candidate to table structure
+    # --------------------------------------------
+
+    def build_table(self, caption, candidate):
+
+        matrix = candidate["matrix"]
+
+        headers = matrix[0]
+
+        rows = matrix[1:]
+
+        expected_columns = len(headers)
+
+        normalized_rows = []
+
+        for row in rows:
+
+            row = row[:expected_columns]
+
+            row += [""] * (
+                expected_columns - len(row)
             )
 
-            previous = unique.get(signature)
+            normalized_rows.append(row)
 
-            if (
-                previous is None
-                or candidate["score"] > previous["score"]
-            ):
-                unique[signature] = candidate
+        score = candidate["quality_score"]
 
-        return list(unique.values())
+        status = (
+            "extracted"
+            if score >= 70
+            else "needs_review"
+        )
 
-    # --------------------------------------------------
-    # 7. Extract all tables
-    # --------------------------------------------------
+        return {
+            "label": caption["label"],
+            "caption": caption["caption"],
+            "page": caption["page"],
+            "status": status,
+            "headers": headers,
+            "rows": normalized_rows,
+            "row_count": len(normalized_rows),
+            "column_count": len(headers),
+            "quality_score": score,
+            "metadata": {
+                "source": self.pdf_path.name,
+                "method": candidate["method"],
+                "configuration": candidate["configuration"],
+                "parser_accuracy": candidate.get(
+                    "parser_accuracy"
+                ),
+                "parser_whitespace": candidate.get(
+                    "parser_whitespace"
+                )
+            }
+        }
+
+    # --------------------------------------------
+    # 9. Extract all tables
+    # --------------------------------------------
 
     def extract(self):
 
-        captions = self.find_captions()
         results = []
 
-        print(f"Captions found: {len(captions)}")
+        captions = self.find_captions()
 
         for caption in captions:
 
-            page_number = caption["page"]
-
             candidates = self.extract_candidates(
-                page_number
-            )
-
-            candidates = self.remove_duplicates(
-                candidates
+                caption["page"]
             )
 
             if not candidates:
 
                 results.append({
-                    **caption,
+                    "label": caption["label"],
+                    "caption": caption["caption"],
+                    "page": caption["page"],
                     "status": "needs_review",
+                    "headers": [],
+                    "rows": [],
+                    "row_count": 0,
+                    "column_count": 0,
                     "quality_score": 0,
-                    "reason": "No valid table candidate found"
+                    "metadata": {
+                        "source": self.pdf_path.name,
+                        "method": "no_candidate_found"
+                    }
                 })
 
                 continue
 
-            # Select the best structural candidate
-            best = max(
-                candidates,
-                key=lambda item: item["score"]
+            best_candidate = candidates[0]
+
+            results.append(
+                self.build_table(
+                    caption,
+                    best_candidate
+                )
             )
-
-            rows = self.normalize(best["rows"])
-
-            quality_score = round(
-                best["score"] * 100,
-                2
-            )
-
-            # Quality thresholds
-            if quality_score < 55:
-
-                results.append({
-                    **caption,
-                    "status": "needs_review",
-                    "quality_score": quality_score,
-                    "reason": "Low structural quality"
-                })
-
-                continue
-
-            results.append({
-                **caption,
-                "status": "extracted",
-                "headers": rows[0],
-                "rows": rows[1:],
-                "row_count": len(rows) - 1,
-                "column_count": len(rows[0]),
-                "quality_score": quality_score,
-                "metadata": {
-                    "source": self.pdf_path.name,
-                    "method": best["flavor"],
-                    "row_tolerance": best["row_tolerance"],
-                    "camelot_accuracy": best["accuracy"],
-                    "camelot_whitespace": best["whitespace"]
-                }
-            })
 
         return results
 
-    # --------------------------------------------------
-    # 8. Save extraction results
-    # --------------------------------------------------
+    # --------------------------------------------
+    # 10. Save metadata
+    # --------------------------------------------
 
     def save_json(self, output_path):
 
-        results = self.extract()
+        tables = self.extract()
 
         output = Path(output_path)
 
@@ -348,24 +592,25 @@ class TableExtractor:
         ) as file:
 
             json.dump(
-                results,
+                tables,
                 file,
                 ensure_ascii=False,
                 indent=4
             )
 
-        extracted = sum(
-            item["status"] == "extracted"
-            for item in results
+        successful = sum(
+            table["status"] == "extracted"
+            for table in tables
         )
 
-        review = len(results) - extracted
+        review = sum(
+            table["status"] == "needs_review"
+            for table in tables
+        )
 
-        print("\n========== EXTRACTION SUMMARY ==========")
-        print(f"Total captions: {len(results)}")
-        print(f"Extracted: {extracted}")
+        print(f"\nTables detected: {len(tables)}")
+        print(f"Extracted: {successful}")
         print(f"Needs review: {review}")
+        print(f"Saved metadata: {output}")
 
-        print(f"Saved to: {output}")
-
-        return results
+        return tables

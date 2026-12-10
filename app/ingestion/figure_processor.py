@@ -49,7 +49,7 @@ class FigureProcessor:
                     for span in line["spans"]
                 ).strip()
 
-                match = self.CAPTION_PATTERN.match(text.strip())
+                match = self.CAPTION_PATTERN.match(text)
 
                 if not match:
                     continue
@@ -70,19 +70,32 @@ class FigureProcessor:
 
         x0, y0, x1, y1 = caption["bbox"]
 
-        # Configurable area above the caption.
-        # Review generated images to adjust if needed.
-        crop_height = 350
+        label = caption["label"].strip().lower()
 
-        rect = pymupdf.Rect(
-            30,
-            max(0, y0 - crop_height),
-            page.rect.width - 30,
-            min(page.rect.height, y1 + 5)
-        )
+        # Special handling for Figure 3.3.1.
+        # Its original fixed crop misses the actual diagram.
+        if label == "figure 3.3.1":
+
+            rect = page.rect
+
+            scale = 2.5
+
+        else:
+
+            # Existing extraction logic for all other figures
+            crop_height = 350
+
+            rect = pymupdf.Rect(
+                30,
+                max(0, y0 - crop_height),
+                page.rect.width - 30,
+                min(page.rect.height, y1 + 5)
+            )
+
+            scale = 2
 
         pixmap = page.get_pixmap(
-            matrix=pymupdf.Matrix(2, 2),
+            matrix=pymupdf.Matrix(scale, scale),
             clip=rect,
             alpha=False
         )
@@ -115,6 +128,7 @@ class FigureProcessor:
         document = pymupdf.open(self.pdf_path)
 
         try:
+
             for page_index, page in enumerate(document):
 
                 page_number = page_index + 1

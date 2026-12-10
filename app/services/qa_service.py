@@ -1,4 +1,6 @@
 
+import re
+
 from app.services.query_router import QueryRouter
 from app.services.figure_qa_service import FigureQAService
 from app.services.table_qa_service import TableQAService
@@ -10,6 +12,7 @@ from app.services.calculator import Calculator
 class QAService:
 
     def __init__(self, top_k=5):
+
         self.router = QueryRouter()
         self.figure_service = FigureQAService()
         self.table_service = TableQAService()
@@ -26,36 +29,41 @@ class QAService:
         # 1. Figure RAG
         # --------------------------------
 
-        if route["type"] == "figure":
+        if route["type"] in ("figure", "figure_search"):
 
-            result = self.figure_service.answer(
+            figure_query = (
                 route["document_id"]
+                if route["type"] == "figure"
+                else question
             )
 
-            if not result["success"]:
+            result = self.figure_service.answer(figure_query)
+
+            if result["success"]:
+
+                figures = result["sources"]
+
                 return {
                     "question": question,
-                    "answer": result["message"],
-                    "sources": [],
+                    "answer": "\n\n".join(
+                        item["answer"] for item in figures
+                    ),
+                    "sources": [
+                        {
+                            "chunk_id": item["figure_id"],
+                            "page": item["page"],
+                            "score": item.get(
+                                "similarity_score",
+                                1.0
+                            )
+                        }
+                        for item in figures
+                    ],
                     "calculation": None
                 }
 
-            figures = result["sources"]
-
-            return {
-                "question": question,
-                "answer": "\n\n".join(
-                    item["answer"] for item in figures
-                ),
-                "sources": [
-                    {
-                        "chunk_id": figures[0]["figure_id"],
-                        "page": figures[0]["page"],
-                        "score": 1.0
-                    }
-                ],
-                "calculation": None
-            }
+            # If no relevant figure is found,
+            # continue with Text RAG.
 
         # --------------------------------
         # 2. Table RAG
@@ -84,10 +92,11 @@ class QAService:
                 ),
                 "sources": [
                     {
-                        "chunk_id": tables[0]["table_id"],
-                        "page": tables[0]["page"],
+                        "chunk_id": item["table_id"],
+                        "page": item["page"],
                         "score": 1.0
                     }
+                    for item in tables
                 ],
                 "calculation": None
             }
@@ -100,9 +109,12 @@ class QAService:
 
         if expression:
 
-            calculation = self.calculator.calculate(expression)
+            calculation = self.calculator.calculate(
+                expression
+            )
 
             if calculation["success"]:
+
                 return {
                     "question": question,
                     "answer": (
@@ -117,9 +129,12 @@ class QAService:
         # 4. Text RAG
         # --------------------------------
 
-        retrieved_chunks = self.retriever.retrieve(question)
+        retrieved_chunks = self.retriever.retrieve(
+            question
+        )
 
         if not retrieved_chunks:
+
             return {
                 "question": question,
                 "answer": (
@@ -130,7 +145,8 @@ class QAService:
                 "calculation": None
             }
 
-        # Keep all retrieved chunks for LLM context
+        # Build context using all retrieved chunks
+
         context = "\n\n".join(
             f"[Page {chunk['page']}]\n{chunk['text']}"
             for chunk in retrieved_chunks
@@ -151,15 +167,16 @@ INSTRUCTIONS:
 
 1. Answer accurately and clearly using the provided context.
 2. Do not invent facts, definitions, formulas, or examples.
-3. If the context does not contain enough information, clearly say so.
+3. If the context does not contain enough information,
+   clearly say so.
 4. Keep the answer concise and avoid unnecessary repetition.
 5. Use headings and bullet points only when helpful.
 6. Do not list all retrieved pages or sources in your answer.
-   Source references are displayed separately by the application.
+   Source references are displayed separately.
 
 MATHEMATICAL FORMATTING:
 
-7. Write all mathematical expressions using valid LaTeX.
+7. Write mathematical expressions using valid LaTeX.
 8. For inline equations, use:
    \\( y = mx + b \\)
 
@@ -172,17 +189,20 @@ MATHEMATICAL FORMATTING:
 11. Never use malformed LaTeX such as:
     [ y ;=; mx ;+; b ]
 
-12. Use proper LaTeX commands, subscripts, superscripts,
-    fractions, summations, and Greek letters when needed.
-13. Do not create an equation if it is not supported by the PDF context.
-14. Explain the meaning of an equation when relevant.
+12. Use proper subscripts, superscripts, fractions,
+    summations, and Greek letters when needed.
+13. Do not create equations unsupported by the PDF.
+14. Explain the meaning of equations when relevant.
 
 Return only the final answer.
 """
 
         answer = self.llm.generate_response(prompt)
 
-        # Select only the most relevant source
+        # --------------------------------
+        # 5. Select Most Relevant Source
+        # --------------------------------
+
         best_chunk = max(
             retrieved_chunks,
             key=lambda chunk: chunk.get(
@@ -207,12 +227,16 @@ Return only the final answer.
             "calculation": None
         }
 
+    # --------------------------------
+    # 6. Calculation Detection
+    # --------------------------------
+
     def detect_calculation(self, question: str):
-
-        import re
-
         match = re.search(
-            r"(\d+(?:\.\d+)?\s*[\+\-\*/%]\s*\d+(?:\.\d+)?(?:\s*\*\*\s*\d+)?)",
+            r"(?<![\w.])"
+            r"(\d+(?:\.\d+)?"
+            r"(?:\s*(?:\*\*|[+\-*/%])\s*\d+(?:\.\d+)?)+)"
+            r"(?![\w.])",
             question
         )
 
