@@ -3,14 +3,26 @@ import streamlit as st
 import requests
 import json
 import re
+import time
 
 from pathlib import Path
 from datetime import datetime
 
 
-# ---------------- CONFIGURATION ----------------
+# ==================================================
+# CONFIGURATION
+# ==================================================
 
-API_URL = "http://127.0.0.1:8000/ask"
+import os
+
+API_BASE_URL = os.getenv(
+    "API_BASE_URL",
+    "http://127.0.0.1:8000"
+)
+
+API_URL = f"{API_BASE_URL}/ask"
+STREAM_API_URL = f"{API_BASE_URL}/ask/stream"
+CONVERSATIONS_URL = f"{API_BASE_URL}/conversations"
 
 PROJECT_ROOT = Path(__file__).resolve().parent.parent
 
@@ -18,7 +30,9 @@ FIGURES_FILE = PROJECT_ROOT / "extracted" / "figures.json"
 TABLES_FILE = PROJECT_ROOT / "extracted" / "tables.json"
 
 
-# ---------------- PAGE CONFIGURATION ----------------
+# ==================================================
+# PAGE CONFIGURATION
+# ==================================================
 
 st.set_page_config(
     page_title="NidusLab Multimodal PDF Chatbot",
@@ -34,22 +48,86 @@ st.caption(
 )
 
 
-# ---------------- MATH FORMATTING ----------------
+# ==================================================
+# SESSION STATE
+# ==================================================
 
-def format_math(text):
+if "messages" not in st.session_state:
+    st.session_state.messages = []
 
-    if not text:
-        return text
+if "current_conversation_id" not in st.session_state:
+    st.session_state.current_conversation_id = None
 
-    # Convert LaTeX display delimiters to Streamlit-compatible delimiters
-    text = re.sub(
-        r"\\\[(.*?)\\\]",
-        lambda m: "$$\n" + m.group(1).strip() + "\n$$",
-        text,
-        flags=re.DOTALL
+
+# ==================================================
+# MATHEMATICAL AND MARKDOWN RENDERING
+# ==================================================
+
+def is_standalone_equation(line):
+
+    stripped = line.strip()
+
+    if not stripped:
+        return False
+
+    # Do not interpret Markdown or code as equations.
+    if stripped.startswith(
+        ("#", "-", "*", ">", "|", "$", "```")
+    ):
+        return False
+
+    if "=" not in stripped:
+        return False
+
+    has_latex = bool(
+        re.search(
+            r"\\[a-zA-Z]+|_[{a-zA-Z0-9]|\\\^",
+            stripped
+        )
     )
 
-    # Convert LaTeX inline delimiters
+    if not has_latex:
+        return False
+
+    # Equation must start with a mathematical expression,
+    # not explanatory text such as "where", "because", etc.
+    starts_like_equation = bool(
+        re.match(
+            r"^(?:\\[a-zA-Z]+|[a-zA-Z](?:_[{a-zA-Z0-9}]+)?(?:\s*)=)",
+            stripped
+        )
+    )
+
+    if not starts_like_equation:
+        return False
+
+    # Avoid converting explanatory sentences into equations.
+    prose_words = re.findall(
+        r"\b(?:where|because|which|that|when|while|since|"
+        r"indicates|means|represents|is|are|the|and|with)\b",
+        stripped,
+        flags=re.IGNORECASE
+    )
+
+    if len(prose_words) >= 2:
+        return False
+
+    return True
+
+
+def normalize_inline_math(text):
+
+    # Convert escaped dollar math:
+    # \$\beta_0$ -> \(\beta_0\)
+
+    text = re.sub(
+        r"\\\$(.+?)\$",
+        lambda m: r"\(" + m.group(1).strip() + r"\)",
+        text
+    )
+
+    # Convert \( ... \) to Streamlit inline math $ ... $
+
     text = re.sub(
         r"\\\((.*?)\\\)",
         lambda m: "$" + m.group(1).strip() + "$",
@@ -57,50 +135,135 @@ def format_math(text):
         flags=re.DOTALL
     )
 
-    # Convert malformed square-bracketed equations
-    def normalize_equation(match):
-
-        equation = match.group(1).strip()
-
-        # Only process bracketed content that looks like a LaTeX equation
-        if "\\" not in equation:
-            return match.group(0)
-
-        if not re.search(r"[=+\-*/^_]", equation):
-            return match.group(0)
-
-        equation = equation.replace(";", " ")
-        equation = equation.replace(r"\_", "_")
-
-        # Fix coefficient-variable formatting, e.g. beta_i,x_i
-        equation = re.sub(
-            r",\s*(?=[a-zA-Z\\])",
-            " ",
-            equation
-        )
-
-        equation = re.sub(r"\s+", " ", equation).strip()
-
-        return f"\n$$\n{equation}\n$$\n"
-
-    text = re.sub(
-        r"\[\s*(.*?)\s*\]",
-        normalize_equation,
-        text,
-        flags=re.DOTALL
-    )
-
-    # Convert simple parenthesized LaTeX symbols into inline math
-    text = re.sub(
-        r"(?<![A-Za-z])\(\s*(\\[A-Za-z]+(?:_[A-Za-z0-9{}]+)?(?:\^[A-Za-z0-9{}]+)?)\s*\)",
-        r"$\1$",
-        text
-    )
-
     return text
 
 
-# ---------------- LOAD METADATA ----------------
+def render_response(text):
+
+    if not text:
+        return
+
+    text = normalize_inline_math(text)
+
+    lines = text.splitlines()
+
+    markdown_buffer = []
+
+    def flush_markdown():
+
+        if markdown_buffer:
+
+            content = "\n".join(markdown_buffer).strip()
+
+            if content:
+                st.markdown(content)
+
+            markdown_buffer.clear()
+
+    i = 0
+
+    inside_code_block = False
+
+    while i < len(lines):
+
+        line = lines[i]
+        stripped = line.strip()
+
+        # ------------------------------------------
+        # Preserve fenced code blocks
+        # ------------------------------------------
+
+        if stripped.startswith("```"):
+
+            inside_code_block = not inside_code_block
+
+            markdown_buffer.append(line)
+
+            i += 1
+            continue
+
+        if inside_code_block:
+
+            markdown_buffer.append(line)
+
+            i += 1
+            continue
+
+        # ------------------------------------------
+        # Handle explicit display math
+        # \[ ... \]
+        # ------------------------------------------
+
+        if stripped.startswith(r"\["):
+
+            flush_markdown()
+
+            equation_lines = []
+
+            first_part = stripped[2:]
+
+            if r"\]" in first_part:
+
+                equation = first_part.split(r"\]", 1)[0]
+
+                st.latex(equation.strip())
+
+            else:
+
+                equation_lines.append(first_part)
+
+                i += 1
+
+                while i < len(lines):
+
+                    current = lines[i]
+
+                    if r"\]" in current:
+
+                        equation_lines.append(
+                            current.split(r"\]", 1)[0]
+                        )
+
+                        break
+
+                    equation_lines.append(current)
+
+                    i += 1
+
+                st.latex(
+                    "\n".join(equation_lines).strip()
+                )
+
+            i += 1
+            continue
+
+        # ------------------------------------------
+        # Handle standalone raw equations
+        # ------------------------------------------
+
+        if is_standalone_equation(stripped):
+
+            flush_markdown()
+
+            st.latex(stripped)
+
+            i += 1
+            continue
+
+        # ------------------------------------------
+        # Normal Markdown / explanation
+        # ------------------------------------------
+
+        markdown_buffer.append(line)
+
+        i += 1
+
+    flush_markdown()
+
+
+# ==================================================
+# LOAD METADATA
+# ==================================================
 
 @st.cache_data
 def load_json(path):
@@ -108,21 +271,177 @@ def load_json(path):
     if not path.exists():
         return []
 
-    with open(path, "r", encoding="utf-8") as file:
-        return json.load(file)
+    try:
+
+        with open(path, "r", encoding="utf-8") as file:
+            return json.load(file)
+
+    except (json.JSONDecodeError, OSError):
+
+        return []
 
 
 figures = load_json(FIGURES_FILE)
 tables = load_json(TABLES_FILE)
 
 
-# ---------------- SESSION STATE ----------------
+# ==================================================
+# API HELPERS
+# ==================================================
 
-if "messages" not in st.session_state:
-    st.session_state.messages = []
+def stream_answer(question, conversation_id, answer_placeholder):
+
+    full_answer = ""
+    sources = []
+    calculation = None
+
+    last_update = time.monotonic()
+    update_interval = 0.08
+
+    response = requests.post(
+        STREAM_API_URL,
+        json={
+            "question": question,
+            "conversation_id": conversation_id
+        },
+        stream=True,
+        timeout=(15, 300)
+    )
+
+    response.raise_for_status()
+
+    try:
+        for line in response.iter_lines(decode_unicode=True):
+
+            if not line:
+                continue
+
+            if isinstance(line, bytes):
+                line = line.decode("utf-8")
+
+            if not line.startswith("data: "):
+                continue
+
+            event = json.loads(line[6:])
+
+            event_type = event.get("type")
+            content = event.get("content")
+
+            if event_type == "conversation":
+                conversation_id = content
+
+            elif event_type == "token":
+
+                full_answer += content or ""
+
+                # Update UI periodically instead of every token
+                now = time.monotonic()
+
+                if now - last_update >= update_interval:
+
+                    answer_placeholder.markdown(
+                        full_answer + "▌"
+                    )
+
+                    last_update = now
+
+            elif event_type == "sources":
+                sources = content or []
+
+            elif event_type == "calculation":
+                calculation = content
+
+            elif event_type == "error":
+                raise RuntimeError(content)
+
+            elif event_type == "stream_end":
+                conversation_id = event.get(
+                    "conversation_id",
+                    conversation_id
+                )
+
+        # Render remaining text after streaming finishes
+        answer_placeholder.markdown(full_answer)
+
+    finally:
+        response.close()
+
+    return {
+        "answer": full_answer,
+        "sources": sources,
+        "calculation": calculation,
+        "conversation_id": conversation_id
+    }
 
 
-# ---------------- EVIDENCE DISPLAY ----------------
+def fetch_conversations():
+
+    response = requests.get(
+        CONVERSATIONS_URL,
+        timeout=15
+    )
+
+    response.raise_for_status()
+
+    return response.json().get("conversations", [])
+
+
+def create_conversation():
+
+    response = requests.post(
+        CONVERSATIONS_URL,
+        timeout=15
+    )
+
+    response.raise_for_status()
+
+    return response.json()["conversation_id"]
+
+
+def fetch_conversation(conversation_id):
+
+    response = requests.get(
+        f"{CONVERSATIONS_URL}/{conversation_id}",
+        timeout=15
+    )
+
+    response.raise_for_status()
+
+    return response.json()
+
+
+def remove_conversation(conversation_id):
+
+    response = requests.delete(
+        f"{CONVERSATIONS_URL}/{conversation_id}",
+        timeout=15
+    )
+
+    response.raise_for_status()
+
+    return response.json()
+
+
+def load_chat(conversation_id):
+
+    data = fetch_conversation(conversation_id)
+
+    st.session_state.current_conversation_id = conversation_id
+
+    st.session_state.messages = [
+        {
+            "role": message["role"],
+            "content": message["content"],
+            "sources": message.get("sources") or [],
+            "calculation": message.get("calculation")
+        }
+        for message in data.get("messages", [])
+    ]
+
+
+# ==================================================
+# EVIDENCE DISPLAY
+# ==================================================
 
 def display_evidence(sources):
 
@@ -141,9 +460,14 @@ def display_evidence(sources):
         ):
 
             if score is not None:
-                st.caption(f"Retrieval score: {score:.4f}")
+                st.caption(
+                    f"Retrieval score: {score:.4f}"
+                )
 
+            # --------------------------------------
             # Figure evidence
+            # --------------------------------------
+
             if source_id.lower().startswith("figure"):
 
                 matches = [
@@ -157,24 +481,42 @@ def display_evidence(sources):
 
                     figure = matches[0]
 
-                    image_path = PROJECT_ROOT / figure["image_path"]
+                    image_path = (
+                        PROJECT_ROOT / figure["image_path"]
+                    )
 
-                    st.markdown(f"**{figure['label']}**")
-                    st.write(figure.get("caption", ""))
+                    st.markdown(
+                        f"**{figure['label']}**"
+                    )
+
+                    st.write(
+                        figure.get("caption", "")
+                    )
 
                     if image_path.exists():
+
                         st.image(
                             str(image_path),
                             caption=f"{source_id} — Page {page}",
                             use_container_width=True
                         )
+
                     else:
-                        st.warning("Figure image not found.")
+
+                        st.warning(
+                            "Figure image not found."
+                        )
 
                 else:
-                    st.info("Figure metadata not found.")
 
+                    st.info(
+                        "Figure metadata not found."
+                    )
+
+            # --------------------------------------
             # Table evidence
+            # --------------------------------------
+
             elif source_id.lower().startswith("table"):
 
                 matches = [
@@ -188,12 +530,18 @@ def display_evidence(sources):
 
                     table = matches[0]
 
-                    st.markdown(f"**{table['label']}**")
-                    st.write(table.get("caption", ""))
+                    st.markdown(
+                        f"**{table['label']}**"
+                    )
+
+                    st.write(
+                        table.get("caption", "")
+                    )
 
                     rows = table.get("rows", [])
 
                     if rows:
+
                         st.dataframe(
                             rows,
                             use_container_width=True,
@@ -201,17 +549,27 @@ def display_evidence(sources):
                         )
 
                 else:
-                    st.info("Table metadata not found.")
+
+                    st.info(
+                        "Table metadata not found."
+                    )
 
             else:
-                st.caption("Text document source.")
+
+                st.caption(
+                    "Text document source."
+                )
 
 
-# ---------------- REPORT GENERATION ----------------
+# ==================================================
+# REPORT GENERATION
+# ==================================================
 
 def generate_report():
 
-    report = "# NidusLab Multimodal PDF Chatbot Report\n\n"
+    report = (
+        "# NidusLab Multimodal PDF Chatbot Report\n\n"
+    )
 
     report += (
         f"Generated: "
@@ -222,7 +580,7 @@ def generate_report():
         st.session_state.messages, 1
     ):
 
-        report += f"## Conversation {index}\n\n"
+        report += f"## Message {index}\n\n"
 
         report += (
             f"**{message['role'].capitalize()}:**\n\n"
@@ -253,6 +611,7 @@ def generate_report():
         calculation = message.get("calculation")
 
         if calculation:
+
             report += (
                 f"\n**Calculation:** "
                 f"{calculation.get('expression')} = "
@@ -264,43 +623,137 @@ def generate_report():
     return report
 
 
-# ---------------- SIDEBAR ----------------
+# ==================================================
+# SIDEBAR
+# ==================================================
 
 with st.sidebar:
 
-    st.header("📚 About")
+    st.header("📚 Chat History")
 
-    st.write(
-        "A multimodal RAG chatbot that answers questions "
-        "using Machine Learning Essentials PDF."
-    )
-
-    st.divider()
-
-    st.subheader("Technology")
-
-    st.write("- Text RAG: FAISS + Groq")
-    st.write("- Figure RAG: Qwen2.5-VL")
-    st.write("- Table RAG: Groq")
-    st.write("- Calculator: Python AST")
-    st.write("- Backend: FastAPI")
-
-    st.divider()
-
-    st.subheader("Document Information")
-
-    st.write(f"Figures extracted: {len(figures)}")
-    st.write(f"Tables extracted: {len(tables)}")
-
-    st.divider()
+    # ----------------------------------------------
+    # New conversation
+    # ----------------------------------------------
 
     if st.button(
-        "🗑️ Clear Chat",
-        use_container_width=True
+        "➕ New Chat",
+        use_container_width=True,
+        type="primary"
     ):
 
-        st.session_state.messages = []
-        st.rerun()
+        try:
+
+            conversation_id = create_conversation()
+
+            st.session_state.current_conversation_id = (
+                conversation_id
+            )
+
+            st.session_state.messages = []
+
+            st.rerun()
+
+        except requests.exceptions.RequestException as error:
+
+            st.error(
+                f"Could not create chat: {error}"
+            )
+
+    st.divider()
+
+    st.subheader("Previous Conversations")
+
+    # ----------------------------------------------
+    # Previous conversations
+    # ----------------------------------------------
+
+    try:
+
+        conversations = fetch_conversations()
+
+        if conversations:
+
+            for conversation in conversations:
+
+                conversation_id = conversation["id"]
+                title = conversation["title"]
+
+                is_active = (
+                    st.session_state.current_conversation_id
+                    == conversation_id
+                )
+
+                if st.button(
+                    f"{'🟢 ' if is_active else '💬 '}{title}",
+                    key=f"conversation_{conversation_id}",
+                    use_container_width=True,
+                    type=(
+                        "primary"
+                        if is_active
+                        else "secondary"
+                    )
+                ):
+
+                    try:
+
+                        load_chat(conversation_id)
+
+                        st.rerun()
+
+                    except requests.exceptions.RequestException as error:
+
+                        st.error(
+                            f"Could not load chat: {error}"
+                        )
+
+        else:
+
+            st.info(
+                "No previous conversations yet."
+            )
+
+    except requests.exceptions.RequestException:
+
+        st.error(
+            "Cannot load chat history. "
+            "Please start the FastAPI server."
+        )
+
+    st.divider()
+
+    # ----------------------------------------------
+    # Delete current conversation
+    # ----------------------------------------------
+
+    current_id = (
+        st.session_state.current_conversation_id
+    )
+
+    if current_id is not None:
+
+        if st.button(
+            "🗑️ Delete Current Chat",
+            use_container_width=True
+        ):
+
+            try:
+
+                remove_conversation(current_id)
+
+                st.session_state.current_conversation_id = None
+                st.session_state.messages = []
+
+                st.rerun()
+
+            except requests.exceptions.RequestException as error:
+
+                st.error(
+                    f"Could not delete chat: {error}"
+                )
+
+    # ----------------------------------------------
+    # Download report
+    # ----------------------------------------------
 
     if st.session_state.messages:
 
@@ -312,17 +765,77 @@ with st.sidebar:
             use_container_width=True
         )
 
+    st.divider()
 
-# ---------------- DISPLAY CHAT HISTORY ----------------
+    # ----------------------------------------------
+    # Technology
+    # ----------------------------------------------
+
+    st.subheader("Technology")
+
+    st.write("- Text RAG: FAISS + Groq")
+    st.write("- Figure RAG: Qwen2.5-VL")
+    st.write("- Table RAG: Groq")
+    st.write("- Calculator: Python AST")
+    st.write("- Backend: FastAPI")
+    st.write("- Chat History: SQLite")
+
+    st.divider()
+
+    # ----------------------------------------------
+    # Document information
+    # ----------------------------------------------
+
+    st.subheader("Document Information")
+
+    st.write(
+        f"Figures extracted: {len(figures)}"
+    )
+
+    st.write(
+        f"Tables extracted: {len(tables)}"
+    )
+
+
+# ==================================================
+# AUTO LOAD LATEST CHAT
+# ==================================================
+
+if st.session_state.current_conversation_id is None:
+
+    try:
+
+        conversations = fetch_conversations()
+
+        if conversations:
+
+            latest_conversation = conversations[0]
+
+            load_chat(
+                latest_conversation["id"]
+            )
+
+    except requests.exceptions.RequestException:
+
+        pass
+
+
+# ==================================================
+# DISPLAY CHAT HISTORY
+# ==================================================
 
 for message in st.session_state.messages:
 
     with st.chat_message(message["role"]):
 
-        st.markdown(format_math(message["content"]))
+        # Render equations and normal Markdown separately
+        render_response(message["content"])
 
         if message.get("sources"):
-            display_evidence(message["sources"])
+
+            display_evidence(
+                message["sources"]
+            )
 
         calculation = message.get("calculation")
 
@@ -335,7 +848,9 @@ for message in st.session_state.messages:
             )
 
 
-# ---------------- CHAT INPUT ----------------
+# ==================================================
+# CHAT INPUT
+# ==================================================
 
 question = st.chat_input(
     "Ask about the PDF, a figure, a table, or a calculation..."
@@ -344,76 +859,110 @@ question = st.chat_input(
 
 if question:
 
-    st.session_state.messages.append({
-        "role": "user",
-        "content": question
-    })
+    try:
 
-    with st.chat_message("user"):
-        st.markdown(question)
+        # ------------------------------------------
+        # Ensure conversation exists
+        # ------------------------------------------
 
-    with st.chat_message("assistant"):
+        conversation_id = (
+            st.session_state.current_conversation_id
+        )
 
-        with st.spinner(
-            "Analyzing document and generating answer..."
-        ):
+        if conversation_id is None:
 
-            try:
+            conversation_id = create_conversation()
 
-                response = requests.post(
-                    API_URL,
-                    json={"question": question},
-                    timeout=180
+            st.session_state.current_conversation_id = (
+                conversation_id
+            )
+
+        # ------------------------------------------
+        # Save user message in Streamlit session
+        # ------------------------------------------
+
+        st.session_state.messages.append({
+            "role": "user",
+            "content": question,
+            "sources": [],
+            "calculation": None
+        })
+
+        with st.chat_message("user"):
+            st.markdown(question)
+
+        # ------------------------------------------
+        # Stream assistant response
+        # ------------------------------------------
+
+        with st.chat_message("assistant"):
+
+            answer_placeholder = st.empty()
+
+            with st.spinner("Analyzing document..."):
+
+                data = stream_answer(
+                    question=question,
+                    conversation_id=conversation_id,
+                    answer_placeholder=answer_placeholder
                 )
 
-                response.raise_for_status()
+            answer = data["answer"]
+            sources = data["sources"]
+            calculation = data["calculation"]
 
-                data = response.json()
+            # Update conversation ID if returned by API
+            st.session_state.current_conversation_id = (
+                data["conversation_id"]
+            )
 
-                answer = format_math(data["answer"])
+            # Render complete answer with math support
+            answer_placeholder.empty()
+            render_response(answer)
 
-                sources = data.get("sources", [])
+            # Show calculation
+            if calculation:
 
-                calculation = data.get("calculation")
-
-                st.markdown(answer)
-
-                if calculation:
-
-                    st.success(
-                        f"Calculation: "
-                        f"{calculation.get('expression')} = "
-                        f"{calculation.get('result')}"
-                    )
-
-                if sources:
-                    display_evidence(sources)
-
-                st.session_state.messages.append({
-                    "role": "assistant",
-                    "content": answer,
-                    "sources": sources,
-                    "calculation": calculation
-                })
-
-            except requests.exceptions.ConnectionError:
-
-                st.error(
-                    "Cannot connect to FastAPI. "
-                    "Please start the backend server."
+                st.success(
+                    f"Calculation: "
+                    f"{calculation.get('expression')} = "
+                    f"{calculation.get('result')}"
                 )
 
-            except requests.exceptions.Timeout:
+            # Show evidence
+            if sources:
+                display_evidence(sources)
 
-                st.error(
-                    "Request timed out. "
-                    "The model may need more time to respond."
-                )
+        # ------------------------------------------
+        # Save assistant message in Streamlit session
+        # FastAPI saves it in SQLite
+        # ------------------------------------------
 
-            except requests.exceptions.HTTPError as error:
+        st.session_state.messages.append({
+            "role": "assistant",
+            "content": answer,
+            "sources": sources,
+            "calculation": calculation
+        })
 
-                st.error(f"API error: {error}")
+    except requests.exceptions.ConnectionError:
 
-            except Exception as error:
+        st.error(
+            "Cannot connect to FastAPI. "
+            "Please start the backend server."
+        )
 
-                st.error(f"Something went wrong: {error}")
+    except requests.exceptions.Timeout:
+
+        st.error(
+            "Request timed out. "
+            "The model may need more time to respond."
+        )
+
+    except requests.exceptions.HTTPError as error:
+
+        st.error(f"API error: {error}")
+
+    except Exception as error:
+
+        st.error(f"Something went wrong: {error}")

@@ -7,17 +7,11 @@ from app.config import GROQ_API_KEY, GROQ_MODEL
 class LLMService:
 
     def __init__(self):
+
         self.client = Groq(api_key=GROQ_API_KEY)
         self.model = GROQ_MODEL
 
-    def generate_response(self, prompt):
-
-        response = self.client.chat.completions.create(
-            model=self.model,
-            messages=[
-                {
-                    "role": "system",
-                    "content": """
+        self.system_prompt = """
 You are a precise PDF-based question-answering assistant.
 
 Follow these rules:
@@ -33,26 +27,86 @@ Follow these rules:
 - Keep answers clear, concise, and non-repetitive.
 - If information is missing, explicitly say so.
 """
+
+    # ----------------------------------------
+    # NORMAL RESPONSE
+    # ----------------------------------------
+
+    def generate_response(self, prompt):
+
+        response = self.client.chat.completions.create(
+            model=self.model,
+            messages=[
+                {
+                    "role": "system",
+                    "content": self.system_prompt
                 },
                 {
                     "role": "user",
-                    "content": prompt,
+                    "content": prompt
                 }
             ],
             temperature=0.1,
             max_completion_tokens=1024,
+            stream=False
         )
 
         return response.choices[0].message.content
 
+    # ----------------------------------------
+    # STREAMING RESPONSE
+    # ----------------------------------------
+
+    def stream_response(self, prompt):
+
+        stream = self.client.chat.completions.create(
+            model=self.model,
+            messages=[
+                {
+                    "role": "system",
+                    "content": self.system_prompt
+                },
+                {
+                    "role": "user",
+                    "content": prompt
+                }
+            ],
+            temperature=0.1,
+            max_completion_tokens=1024,
+            stream=True
+        )
+
+        for chunk in stream:
+
+            if not chunk.choices:
+                continue
+
+            content = chunk.choices[0].delta.content
+
+            if content:
+                yield content
+
+
+# ----------------------------------------
+# TEST
+# ----------------------------------------
 
 if __name__ == "__main__":
 
     llm = LLMService()
 
-    response = llm.generate_response(
-        "Explain machine learning in simple terms."
-    )
+    prompt = "Explain machine learning in simple terms."
 
-    print("\nGroq Response:\n")
+    print("\nNormal Response:\n")
+
+    response = llm.generate_response(prompt)
+
     print(response)
+
+    print("\nStreaming Response:\n")
+
+    for token in llm.stream_response(prompt):
+
+        print(token, end="", flush=True)
+
+    print()

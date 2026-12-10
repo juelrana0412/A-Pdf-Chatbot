@@ -1,3 +1,4 @@
+
 fastapi
 uvicorn[standard]
 pydantic
@@ -6,16 +7,17 @@ python-dotenv
 
 pymupdf
 pdfplumber
+camelot-py
 pillow
 numpy
 
 sentence-transformers
 faiss-cpu
+rank-bm25
 
 groq
+ollama
 
 pytest
 httpx
 streamlit
-
-rank-bm25

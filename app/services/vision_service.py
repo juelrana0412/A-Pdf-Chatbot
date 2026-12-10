@@ -2,12 +2,19 @@
 import ollama
 
 from pathlib import Path
+import os
 
 
 class VisionService:
 
     def __init__(self, model="qwen2.5vl:3b"):
         self.model = model
+        self.client = ollama.Client(
+            host=os.getenv(
+                "OLLAMA_HOST",
+                "http://host.docker.internal:11434"
+            )
+        )
 
     def explain_image(
         self,
