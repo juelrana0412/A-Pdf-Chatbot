@@ -35,12 +35,12 @@ TABLES_FILE = PROJECT_ROOT / "extracted" / "tables.json"
 # ==================================================
 
 st.set_page_config(
-    page_title="NidusLab Multimodal PDF Chatbot",
+    page_title="Multimodal PDF Chatbot",
     page_icon="📚",
     layout="wide"
 )
 
-st.title("📚 NidusLab Multimodal PDF Chatbot")
+st.title("📚 Multimodal PDF Chatbot")
 
 st.caption(
     "Ask questions about text, figures, tables, and calculations "
@@ -568,7 +568,7 @@ def display_evidence(sources):
 def generate_report():
 
     report = (
-        "# NidusLab Multimodal PDF Chatbot Report\n\n"
+        "# Multimodal PDF Chatbot Report\n\n"
     )
 
     report += (
@@ -760,7 +760,7 @@ with st.sidebar:
         st.download_button(
             label="📥 Download Report",
             data=generate_report(),
-            file_name="niduslab_chatbot_report.md",
+            file_name="chatbot_report.md",
             mime="text/markdown",
             use_container_width=True
         )

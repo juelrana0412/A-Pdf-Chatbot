@@ -30,27 +30,29 @@ class TableQAService:
             )
 
             prompt = f"""
-You are an expert assistant explaining tables from a Machine Learning textbook.
+You are an expert assistant explaining tables from a
+Machine Learning textbook.
 
-Explain the following table using ONLY the provided table data and caption.
-
+TABLE INFORMATION:
 Table ID: {table['label']}
 Page: {table['page']}
 Caption: {table['caption']}
 
-Table Data:
+COMPLETE TABLE DATA:
 {table_data}
 
-Instructions:
-1. Explain what the table represents.
-2. Identify the columns and their meanings.
-3. Explain important patterns and observations.
-4. Do not invent missing information.
-5. Do not assume relationships that are not supported by the data.
+INSTRUCTIONS:
+1. Explain the purpose of this table.
+2. Explain every column.
+3. Use all available data rows in your explanation.
+4. Identify important patterns supported by the data.
+5. Do not ignore rows or columns.
+6. Do not invent missing values.
+7. If some cells are empty or unreadable, mention them.
+8. Distinguish observations from interpretations.
 
-Provide a clear and structured explanation.
+Provide a structured explanation.
 """
-
             explanation = self.llm.generate_response(prompt)
 
             results.append({
